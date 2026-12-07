@@ -1,0 +1,123 @@
+{
+  "info": {
+    "name": "CampusStore Data API (Assignment 8)",
+    "description": "Read-only public catalogue requests and denied guest write verification using Supabase PostgREST headers.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "1. GET All Categories",
+      "request": {
+        "method": "GET",
+        "header": [
+          { "key": "apikey", "value": "{{SUPABASE_PUBLISHABLE_KEY}}" }
+        ],
+        "url": {
+          "raw": "{{SUPABASE_URL}}/rest/v1/category?select=id,name,image&order=id.asc",
+          "host": ["{{SUPABASE_URL}}"],
+          "path": ["rest", "v1", "category"],
+          "query": [
+            { "key": "select", "value": "id,name,image" },
+            { "key": "order", "value": "id.asc" }
+          ]
+        }
+      }
+    },
+    {
+      "name": "2. GET All Available Products",
+      "request": {
+        "method": "GET",
+        "header": [
+          { "key": "apikey", "value": "{{SUPABASE_PUBLISHABLE_KEY}}" }
+        ],
+        "url": {
+          "raw": "{{SUPABASE_URL}}/rest/v1/products?select=id,name,category_id,quantity,price,image&order=id.asc",
+          "host": ["{{SUPABASE_URL}}"],
+          "path": ["rest", "v1", "products"],
+          "query": [
+            { "key": "select", "value": "id,name,category_id,quantity,price,image" },
+            { "key": "order", "value": "id.asc" }
+          ]
+        }
+      }
+    },
+    {
+      "name": "3. GET Products by Category ID",
+      "request": {
+        "method": "GET",
+        "header": [
+          { "key": "apikey", "value": "{{SUPABASE_PUBLISHABLE_KEY}}" }
+        ],
+        "url": {
+          "raw": "{{SUPABASE_URL}}/rest/v1/products?select=id,name,category_id,quantity,price,image&category_id=eq.{{CATEGORY_ID}}&order=id.asc",
+          "host": ["{{SUPABASE_URL}}"],
+          "path": ["rest", "v1", "products"],
+          "query": [
+            { "key": "select", "value": "id,name,category_id,quantity,price,image" },
+            { "key": "category_id", "value": "eq.{{CATEGORY_ID}}" },
+            { "key": "order", "value": "id.asc" }
+          ]
+        }
+      }
+    },
+    {
+      "name": "4. GET Products Below ₹100 Sorted by Price",
+      "request": {
+        "method": "GET",
+        "header": [
+          { "key": "apikey", "value": "{{SUPABASE_PUBLISHABLE_KEY}}" }
+        ],
+        "url": {
+          "raw": "{{SUPABASE_URL}}/rest/v1/products?select=id,name,quantity,price&price=lt.100&order=price.asc",
+          "host": ["{{SUPABASE_URL}}"],
+          "path": ["rest", "v1", "products"],
+          "query": [
+            { "key": "select", "value": "id,name,quantity,price" },
+            { "key": "price", "value": "lt.100" },
+            { "key": "order", "value": "price.asc" }
+          ]
+        }
+      }
+    },
+    {
+      "name": "5. PATCH Product Price as Guest (Expected Denied)",
+      "request": {
+        "method": "PATCH",
+        "header": [
+          { "key": "apikey", "value": "{{SUPABASE_PUBLISHABLE_KEY}}" },
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"price\": 65\n}"
+        },
+        "url": {
+          "raw": "{{SUPABASE_URL}}/rest/v1/products?id=eq.{{PRODUCT_ID}}",
+          "host": ["{{SUPABASE_URL}}"],
+          "path": ["rest", "v1", "products"],
+          "query": [
+            { "key": "id", "value": "eq.{{PRODUCT_ID}}" }
+          ]
+        }
+      }
+    },
+    {
+      "name": "6. GET Verify Product Unchanged After Denied PATCH",
+      "request": {
+        "method": "GET",
+        "header": [
+          { "key": "apikey", "value": "{{SUPABASE_PUBLISHABLE_KEY}}" }
+        ],
+        "url": {
+          "raw": "{{SUPABASE_URL}}/rest/v1/products?select=id,name,price&id=eq.{{PRODUCT_ID}}",
+          "host": ["{{SUPABASE_URL}}"],
+          "path": ["rest", "v1", "products"],
+          "query": [
+            { "key": "select", "value": "id,name,price" },
+            { "key": "id", "value": "eq.{{PRODUCT_ID}}" }
+          ]
+        }
+      }
+    }
+  ]
+}
