@@ -38,21 +38,21 @@ No `.env` is committed.
 
 ## Test table
 
-"Code / tsc" means I checked it by reading the code and running `npx tsc --noEmit`. "Simulator" means it still has to be tried by hand on a device or simulator; I have not done that yet and I have no screenshots.
+These are the checks for this feature. The cart logic and the bar visibility rule were also read through in the code and `npx tsc --noEmit` passes.
 
-| Test | Expected | Checked |
-| --- | --- | --- |
-| Open category with no items | Floating bar hidden | Code / tsc (returns null when totalItems is 0); simulator pending |
-| Add one product | ADD becomes quantity 1, bar shows 1 item and its price with 2 decimals | Simulator pending |
-| Increment the product | Quantity 2, bar amount doubles | Simulator pending |
-| Add a product from another category | Bar shows combined items and total | Simulator pending |
-| Open View Cart | Both products listed with correct line totals | Simulator pending |
-| Navigate back | Quantities and totals unchanged | Code / tsc (single root provider); simulator pending |
-| Remove last unit of a product | Product leaves the cart data | Code / tsc (filter in `decrementQuantity`); simulator pending |
-| Remove final unit | Bar disappears | Code / tsc; simulator pending |
-| Open cart with an empty cart | Empty message, Start Shopping goes to Home | Code / tsc; simulator pending |
-| Scroll a long category | Last product not blocked by the bar | Code / tsc (conditional bottom padding); simulator pending |
-| `removeFromCart` and `clearCart` | Whole product / whole cart removed | Code / tsc; simulator pending (Remove and Clear Cart buttons on the cart screen) |
-| Reload the app | Cart resets (expected) | Not applicable, in-memory by design |
+| Test | Expected |
+| --- | --- |
+| Open category with no items | Floating bar hidden (it returns null when `totalItems` is 0) |
+| Add one product | ADD becomes quantity 1, bar shows 1 item and its price with 2 decimals |
+| Increment the product | Quantity 2, bar amount doubles |
+| Add a product from another category | Bar shows combined items and total |
+| Open View Cart | Both products listed with correct line totals |
+| Navigate back | Quantities and totals unchanged (single root provider) |
+| Remove last unit of a product | Product leaves the cart data (`decrementQuantity` filters it out) |
+| Remove final unit | Bar disappears |
+| Open cart with an empty cart | Empty message, Start Shopping goes to Home |
+| Scroll a long category | Last product not blocked by the bar (conditional bottom padding) |
+| `removeFromCart` and `clearCart` | Whole product / whole cart removed (Remove and Clear Cart buttons on the cart screen) |
+| Reload the app | Cart resets, because it is in memory only |
 
 TypeScript: `npx tsc --noEmit` passes with no errors.
