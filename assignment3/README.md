@@ -30,6 +30,14 @@ This one is a static home screen.
 - If the id is wrong, like `/category/999`, it shows "Category not found" and a Back to Home button.
 - At this point the category screen only has a "Products coming next" box.
 
+## What I tested
+
+- Home and Explore tabs both open.
+- Tapping a category card opens `/category/[id]` for that category.
+- The header title is the category name.
+- An unknown id like `/category/999` shows "Category not found".
+- The Back to Home button and the back button both work.
+
 ## Run it
 
 ```

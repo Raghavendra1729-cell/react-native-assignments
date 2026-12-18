@@ -2,9 +2,7 @@ import { Stack, useLocalSearchParams, useRouter } from 'expo-router';
 import { useEffect, useState } from 'react';
 import {
   ActivityIndicator,
-  Alert,
   FlatList,
-  Platform,
   Pressable,
   StyleSheet,
   Text,
@@ -15,6 +13,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { ProductCard } from '@/components/ProductCard';
 import type { Category } from '@/types/category';
 import type { Product } from '@/types/product';
+import { showAlert } from '@/utils/showAlert';
 import { supabase } from '../../../utils/supabase';
 
 type GridCell = {
@@ -130,11 +129,7 @@ export default function CategoryDetailScreen() {
     const title = 'Cart Coming Soon';
     const message = `${product.name} (₹${product.price}) - cart is coming soon!`;
 
-    if (Platform.OS === 'web') {
-      window.alert(`${title}\n\n${message}`);
-    } else {
-      Alert.alert(title, message);
-    }
+    showAlert(title, message);
   };
 
   // empty cell only for layout, so the last card on an odd count keeps its width (not a db row)

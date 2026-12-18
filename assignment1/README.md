@@ -12,6 +12,13 @@ This one is a static home screen.
 - I used `SafeAreaView` so the content stays out of the notch area.
 - All text is inside `Text`. Styles are in `StyleSheet.create` at the bottom of the file.
 
+## What I tested
+
+- The app opens on the Home screen without a crash.
+- The header, the search box and the "Shop by Category" section are all visible.
+- On a small phone size the text is still readable and the page scrolls because of the `ScrollView`.
+- All the text is inside `Text`, so there are no warnings in the console.
+
 ## Run it
 
 ```

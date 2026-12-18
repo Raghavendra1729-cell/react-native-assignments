@@ -92,7 +92,7 @@ It inserts test rows inside a transaction and rolls everything back at the end, 
 - A category_id that does not exist (999999) is rejected (foreign key violation).
 - Deleting a category that has a product is blocked by `ON DELETE RESTRICT`.
 
-I ran both scripts on my own Supabase project, `campusstore` (region ap-south-1). I ran the verify script right after the schema, before any data was added, and all 8 checks passed. The output is saved in [`database/constraint_results.md`](database/constraint_results.md).
+I ran both scripts on my own Supabase project, `campusstore` (region ap-south-1). I ran the verify script right after the schema, before any data was added, and all 8 constraint tests printed PASS. The table, RLS, policy and column checks also showed what I expected (both tables with RLS on, no policies, 13 columns). The output is saved in [`database/constraint_results.md`](database/constraint_results.md).
 
 ## Run the app
 
@@ -104,11 +104,11 @@ npx expo start
 
 ## Screenshots
 
-| Tables with RLS on | Products table |
-| --- | --- |
-| ![Tables with RLS](screenshots/supabase-tables-rls.png) | ![Products table](screenshots/supabase-products-table.png) |
+![Data API settings](screenshots/supabase-data-api-settings.png)
+![RLS enabled](screenshots/supabase-rls-enabled.png)
+![Products table](screenshots/supabase-products-table.png)
 
-The first one is the Supabase table list with RLS enabled on `category` and `products`. The second is the `products` table in the Table Editor of my `campusstore` project.
+The first one is the Data API settings of my `campusstore` project. I took the last two later, after I had added the data in Assignment 7 and the policies in Assignment 8. So the RLS screenshot can show policies and the products table shows rows that Assignment 6 itself did not add. In Assignment 6 the tables were empty and had no policies.
 
 ## Demo
 

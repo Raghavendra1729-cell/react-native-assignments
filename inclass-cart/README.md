@@ -65,6 +65,8 @@ In one run I added 2x Spiral Ruled Notebook and 1x Graph Pad. The bar showed 3 i
 | --- | --- | --- |
 | ![Floating cart bar](screenshots/floating-cart-bar.png) | ![Cart screen](screenshots/cart-screen.png) | ![Empty cart](screenshots/cart-empty.png) |
 
+The cart is in memory, so I opened the empty cart by typing `/cart` in the browser after a reload.
+
 ## Demo
 
 --video--

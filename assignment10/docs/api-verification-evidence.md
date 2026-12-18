@@ -14,13 +14,13 @@ These are three different layers.
 
 | Layer | What it decides | My setting |
 | --- | --- | --- |
-| Table exposure | Which tables the Data API serves at `/rest/v1/...` | `public` schema, only `category` and `products` |
+| Table exposure | Which tables the Data API serves at `/rest/v1/...` | `public` schema exposed, `category` and `products` exposed from the dashboard, then limited to SELECT by `permissions.sql` |
 | Privileges (`GRANT` / `REVOKE`) | Which operations a role may run on a table | `anon` and `authenticated` have SELECT only. No INSERT, UPDATE or DELETE |
 | Row Level Security | Which rows the role can see inside the table | RLS on for both. `category`: all rows. `products`: only rows with `is_available = true`. No write policies |
 
 A request must pass all three. For example the guest PATCH fails at the privilege layer first (`permission denied for table products`). If it had the privilege, RLS would still have no UPDATE policy to allow it.
 
-In the Supabase dashboard both tables show "custom Data API permissions", and the Data API settings page says 0 of 2 tables are "exposed". This is because `anon` and `authenticated` have only SELECT and not full access, so the dashboard does not count them as fully exposed. Reads through the API still work, as the responses below show. It is the read-only behaviour I wanted.
+In Integrations, Data API settings, the `public` schema is exposed. I used the dashboard's "Exposed tables" control to expose `category` and `products`. That grants `anon` and `authenticated` SELECT, INSERT, UPDATE and DELETE. Then I ran `permissions.sql` again. It revokes everything and grants only SELECT, because the brief wants a read-only catalogue. After that the dashboard no longer counts the tables as fully exposed. It labels them "API DISABLED" / "custom Data API permissions", even though GET requests with the publishable key still work. The 200 responses below are the proof.
 
 ## Why a publishable key is fine in the app and a secret key is not
 
@@ -169,3 +169,27 @@ All 7 checks passed. The anon role could read, but UPDATE, INSERT and DELETE wer
   {"id": 2, "name": "Spiral Ruled Notebook", "price": 65.0}
 ]
 ```
+
+## Hiding an unavailable product through the API
+
+This checks the `is_available = true` policy on `products` with the publishable key. I counted the rows with `Prefer: count=exact`, then switched product 2 off and on as the database owner in psql.
+
+```text
+Step 1: GET /rest/v1/products?select=id with Prefer: count=exact (publishable key)
+content-range: 0-0/18
+
+Step 2 (as the database owner, psql): UPDATE public.products SET is_available = false WHERE id = 2;
+
+Step 3: same GET again
+content-range: 0-0/17
+GET /rest/v1/products?select=id,name&id=eq.2
+[]
+
+Step 4 (as the database owner, psql): UPDATE public.products SET is_available = true WHERE id = 2;
+
+Step 5: same GET again
+content-range: 0-0/18
+[{"id":2,"name":"Spiral Ruled Notebook"}]
+```
+
+The count went from 18 to 17 when `is_available` was false, and product 2 was missing from the result. When I set it back to true the count was 18 again and product 2 returned. So the policy hides the row from the public API.

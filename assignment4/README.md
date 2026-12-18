@@ -38,6 +38,13 @@ This one is a static home screen.
 - ADD shows an alert with the product name saying the cart is coming soon. There is no cart state.
 - The unknown category screen still works.
 
+## What I tested
+
+- Each category screen shows only the products with that `categoryId`.
+- Pressing ADD shows an alert with the name of that product.
+- An unknown category like `/category/999` still shows "Category not found" and does not crash.
+- The prices show with the rupee sign.
+
 ## Run it
 
 ```
@@ -51,6 +58,7 @@ Then open it in Expo Go on a phone, or press `i` or `a` for a simulator, or `w` 
 
 ![Home](screenshots/home.png)
 ![Stationery products](screenshots/category-stationery.png)
+![ADD alert](screenshots/add-alert.png)
 ![Category not found](screenshots/category-not-found.png)
 
 ## Demo

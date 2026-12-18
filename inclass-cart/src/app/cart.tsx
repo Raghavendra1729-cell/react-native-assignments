@@ -77,7 +77,7 @@ export default function CartScreen() {
           ListFooterComponent={
             <View>
               <View style={styles.totalRow}>
-                <Text style={styles.totalLabel}>Cart Total</Text>
+                <Text style={styles.totalLabel}>Item total</Text>
                 <Text style={styles.totalValue}>₹{totalAmount.toFixed(2)}</Text>
               </View>
               <BillSummary itemSubtotal={totalAmount} totalUnits={totalItems} />

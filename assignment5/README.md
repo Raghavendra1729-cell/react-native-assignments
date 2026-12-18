@@ -113,11 +113,12 @@ There are 6 categories and 14 products: 4 in Stationery, 4 in Hostel Snacks, 2 e
 
 ## Screenshots
 
-Home, search, a category, the empty category and the not found screen are in the `screenshots` folder.
+Home, search, a category, the ADD alert, the empty category and the not found screen are in the `screenshots` folder.
 
 ![Home](screenshots/home.png)
 ![Search](screenshots/home-search.png)
 ![Stationery](screenshots/category-stationery.png)
+![ADD alert](screenshots/add-alert.png)
 ![Empty category](screenshots/category-empty.png)
 ![Not found](screenshots/category-not-found.png)
 

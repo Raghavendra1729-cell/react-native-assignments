@@ -107,7 +107,7 @@ export type Product = {
 
 ## Security model
 
-1. Only `public.category` and `public.products` are exposed through the Data API.
+1. The `public` schema is exposed in the Data API settings. I exposed `category` and `products` with the dashboard's "Exposed tables" control. That granted SELECT, INSERT, UPDATE and DELETE to `anon` and `authenticated`, so I ran `permissions.sql` again. It revokes everything and grants only SELECT. After that the dashboard labels the tables "API DISABLED" / "custom Data API permissions", but GET requests with the publishable key still work (see the 200 responses in `docs/api-verification-evidence.md`).
 2. `anon` and `authenticated` have SELECT only. INSERT, UPDATE and DELETE are not granted (`database/permissions.sql`).
 3. RLS is on for both tables. Categories can all be read. Products can be read only if `is_available = true`. There are no write policies.
 4. The app has only the project URL and the publishable key. The database password and secret / service_role key are never in the app or in git.
@@ -141,7 +141,7 @@ The 24 seeded images are Unsplash URLs. Third-party image hosts can be slow or b
 2. Home loads the 6 categories, and search preview and Clear still work.
 3. Stationery has 5 products. The header says "5 items available" and all five cards have the same width.
 4. Live update test. In Supabase I changed the price of product 2 (Spiral Ruled Notebook) from 65 to 69 and inserted a new product, "Exam Pad Clipboard" (A4 board, Rs 79), into Stationery. When I reopened the category, it showed the new price and the new product, with no code change. Then I reverted both changes.
-5. ADD on Spiral Ruled Notebook shows "Cart Coming Soon" with the name and price.
+5. ADD on Spiral Ruled Notebook shows "Cart Coming Soon" with the name and price (`add-alert.png`).
 6. Campus Merch has no products. It shows "0 items available" and the "No products in Campus Merch yet" message.
 7. `/category/999` shows "Category not found" with a Back to Home button.
 8. Switching between categories, using Back and using the tabs works, and the previous category data is cleared when the id changes.
@@ -150,19 +150,19 @@ The 24 seeded images are Unsplash URLs. Third-party image hosts can be slow or b
 
 ## Screenshots
 
-| Live Home | Stationery, 5 products | Empty category (Campus Merch) |
+| Live Home | Stationery, 5 products | ADD alert |
 | --- | --- | --- |
-| ![Live Home](screenshots/home-live.png) | ![Stationery](screenshots/category-stationery-odd-grid.png) | ![Empty category](screenshots/category-empty-live.png) |
+| ![Live Home](screenshots/home-live.png) | ![Stationery](screenshots/category-stationery-odd-grid.png) | ![ADD alert](screenshots/add-alert.png) |
 
-| Unknown id | No .env | Explore tab |
+| After editing the database | Empty category (Campus Merch) | Unknown id |
 | --- | --- | --- |
-| ![Not found](screenshots/category-not-found-live.png) | ![Config error](screenshots/home-config-error.png) | ![Explore](screenshots/explore-live.png) |
+| ![Live update](screenshots/category-live-update.png) | ![Empty category](screenshots/category-empty-live.png) | ![Not found](screenshots/category-not-found-live.png) |
 
-| After editing the database |
-| --- |
-| ![Live update](screenshots/category-live-update.png) |
+| Explore tab | No .env |
+| --- | --- |
+| ![Explore](screenshots/explore-live.png) | ![Config error](screenshots/home-config-error.png) |
 
-The last one is Stationery after I changed the notebook price to 69 and added the Exam Pad Clipboard in Supabase. I reverted both afterwards.
+The live update one is Stationery after I changed the notebook price to 69 and added the Exam Pad Clipboard in Supabase. I reverted both afterwards.
 
 ## Viva answers
 

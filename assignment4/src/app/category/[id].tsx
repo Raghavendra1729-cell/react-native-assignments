@@ -1,7 +1,5 @@
 import { Stack, useLocalSearchParams, useRouter } from 'expo-router';
 import {
-  Alert,
-  Platform,
   Pressable,
   ScrollView,
   StyleSheet,
@@ -13,6 +11,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { ProductCard } from '@/components/ProductCard';
 import { categories } from '@/data/categories';
 import { Product, products } from '@/data/products';
+import { showAlert } from '@/utils/showAlert';
 
 export default function CategoryDetailScreen() {
   const router = useRouter();
@@ -31,11 +30,7 @@ export default function CategoryDetailScreen() {
     const title = 'Cart Coming Soon';
     const message = `${product.name} (₹${product.price}) - cart is coming soon!`;
 
-    if (Platform.OS === 'web') {
-      window.alert(`${title}\n\n${message}`);
-    } else {
-      Alert.alert(title, message);
-    }
+    showAlert(title, message);
   };
 
   if (!category) {

@@ -30,27 +30,33 @@ In Assignment 9 I connected the app to Supabase. The Home screen now loads its c
 
 `src/app/category/[id].tsx` still reads products from `src/data/`. I changed the ids in those local files to match my seeded category ids, which are 1, 3, 4, 5, 6 and 7 in my database. Because of that, tapping a live category opens the right local products. Campus Merch has no products. Assignment 10 removes `src/data/` and loads products from Supabase.
 
+The category screen also still takes its title from the local A5 data until A10. So if I rename a category in Supabase, Home shows the new name but the category screen keeps the old title.
+
 ## Test scenarios
 
 1. With `.env` filled in, Home shows the 6 categories from my database.
 2. If I change a category name or image in the database and reopen Home, the new value shows without a code change. I renamed category id 4 to "Study Gear & Tech" in Supabase and reopened Home. It showed the new name. Then I renamed it back.
 3. With no `.env`, Home shows "Unable to load categories" with the setup message. There is no crash and no fallback to local arrays.
 4. A failed request shows its error message in the same box.
-5. An empty result shows "No categories available". To try it safely, point the app at a test project with no rows.
+5. An empty result shows "No categories available". To test it, I temporarily dropped the category read policy so the API returned an empty list. Home showed the empty state (`home-empty.png`). Then I ran `permissions.sql` again to restore it.
 6. Search preview, Clear, tabs, opening a category and the ADD alert still work.
 7. `npx tsc --noEmit` passes.
 
 ## Screenshots
 
-| Live Home | Category renamed in Supabase | Missing .env |
+| Live Home | Category renamed in Supabase | Empty Home |
 | --- | --- | --- |
-| ![Live Home](screenshots/home-live.png) | ![Renamed category](screenshots/home-live-category-edit.png) | ![Missing config](screenshots/home-config-error.png) |
+| ![Live Home](screenshots/home-live.png) | ![Renamed category](screenshots/home-live-category-edit.png) | ![Empty Home](screenshots/home-empty.png) |
 
 | Stationery | Empty category | Unknown id |
 | --- | --- | --- |
 | ![Stationery](screenshots/category-stationery.png) | ![Empty category](screenshots/category-empty.png) | ![Not found](screenshots/category-not-found.png) |
 
-The category screens still use the local products in this assignment. The first row shows Home with the 6 live categories, Home after I renamed category 4 in Supabase, and the setup message when `.env` is missing.
+| Missing .env |
+| --- |
+| ![Missing config](screenshots/home-config-error.png) |
+
+The category screens still use the local products in this assignment. The first row shows Home with the 6 live categories, Home after I renamed category 4 in Supabase, and Home with an empty result.
 
 ## Setup
 

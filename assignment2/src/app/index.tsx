@@ -1,6 +1,5 @@
 import { useState } from 'react';
 import {
-  Alert,
   Platform,
   Pressable,
   ScrollView,
@@ -13,6 +12,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { CategoryCard } from '@/components/CategoryCard';
 import { categories, Category } from '@/data/categories';
+import { showAlert } from '@/utils/showAlert';
 
 export default function HomeScreen() {
   const [searchQuery, setSearchQuery] = useState('');
@@ -23,11 +23,7 @@ export default function HomeScreen() {
     const title = category.name;
     const message = `You selected ${category.name}. Category screen is coming in Assignment 3.`;
 
-    if (Platform.OS === 'web') {
-      window.alert(`${title}\n\n${message}`);
-    } else {
-      Alert.alert(title, message);
-    }
+    showAlert(title, message);
   };
 
   return (

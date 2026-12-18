@@ -2,7 +2,7 @@
 
 CampusStore is a React Native app (Expo Router) for browsing campus essentials.
 
-In Assignment 8 I made the Data API read-only and tested it with Postman. The mobile app does not use Supabase yet. That is Assignment 9.
+In Assignment 8 I made the Data API read-only and tested it with the guest (publishable) key. The mobile app does not use Supabase yet. That is Assignment 9.
 
 ## Progress so far
 
@@ -37,18 +37,20 @@ Files are in `postman/`:
 
 Every request sends the publishable key in the `apikey` header with no other auth.
 
+I also wrote `scripts/api-check.sh`. It sends the same requests with `curl`, reading the URL and key from my local `.env`, and prints each response with its HTTP status. `./scripts/api-check.sh reads` runs requests 1 to 4, `write` runs the denied PATCH and the check after it, and `hide` hides product 2 for a moment to show RLS removing it from public reads. The terminal screenshots below come from this script.
+
 ## Steps to repeat it
 
 1. In the SQL Editor run `schema.sql`, `seed.sql`, then `permissions.sql`.
 2. Run `verify_permissions.sql`. A clean run means every check passed.
-3. Import the collection and environment into Postman and fill in the URL and key.
+3. Import the collection and environment into Postman and fill in the URL and key, or put them in `.env` and run `./scripts/api-check.sh reads` and `./scripts/api-check.sh write`.
 4. Send the six requests.
 
-I did these steps on my own Supabase project, `campusstore`. All 7 checks in `verify_permissions.sql` passed. Then I sent the six requests with the publishable key. Requests 1 to 4 returned 200 with JSON. The guest PATCH in request 5 came back as HTTP 401 with code `42501` and the message "permission denied for table products". Request 6 showed the price of product 2 was still 65. The SQL outputs and the responses are saved in the evidence file.
+I did these steps on my own Supabase project, `campusstore`. All 7 checks in `verify_permissions.sql` passed. Then I sent the six requests with the publishable key using `scripts/api-check.sh`. Requests 1 to 4 returned 200 with JSON. The guest PATCH in request 5 came back as HTTP 401 with code `42501` and the message "permission denied for table products". Request 6 showed the price of product 2 was still 65. The SQL outputs and the responses are saved in the evidence file.
 
 ## What the dashboard shows
 
-In the Supabase dashboard both tables show "custom Data API permissions", and the Data API settings page says 0 of 2 tables are "exposed". This is because `anon` and `authenticated` have only SELECT, not full access. Reads through the API still work, as requests 1 to 4 show. It is the read-only behaviour I wanted.
+In Integrations, Data API settings, the `public` schema is exposed. I used the dashboard's "Exposed tables" control to expose `category` and `products`. That grants `anon` and `authenticated` SELECT, INSERT, UPDATE and DELETE. Then I ran `permissions.sql` again. It revokes everything and grants only SELECT, because the brief wants a read-only catalogue. After that the dashboard no longer counts the tables as fully exposed. It labels them "API DISABLED" / "custom Data API permissions", even though GET requests with the publishable key still work. The 200 responses below are the proof.
 
 ## Run the app
 
@@ -60,11 +62,13 @@ npx expo start
 
 ## Screenshots
 
-| Tables with RLS on | Policies |
-| --- | --- |
-| ![Tables with RLS](screenshots/supabase-tables-rls.png) | ![RLS policies](screenshots/supabase-rls-policies.png) |
+![Data API settings](screenshots/supabase-data-api-settings.png)
+![RLS policies](screenshots/supabase-rls-policies.png)
+![Read requests with 200](screenshots/api-reads.png)
+![Denied PATCH](screenshots/api-denied-patch.png)
+![Unavailable product hidden](screenshots/api-is-available.png)
 
-The first is the table list with RLS enabled. The second is the Policies page with my two SELECT policies for `anon` and `authenticated`.
+The Data API settings show how the tables look in the dashboard after `permissions.sql`. The policies page has my two SELECT policies. The last three are the API responses for the reads, the denied PATCH and the `is_available` check.
 
 ## Demo
 
