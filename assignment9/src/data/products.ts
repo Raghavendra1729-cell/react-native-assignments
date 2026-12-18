@@ -48,7 +48,7 @@ export const products: Product[] = [
   },
   {
     id: 'prod-5',
-    categoryId: '2',
+    categoryId: '3',
     name: 'Masala Kettle Chips',
     price: 35,
     quantity: '75 g pack',
@@ -57,7 +57,7 @@ export const products: Product[] = [
   },
   {
     id: 'prod-6',
-    categoryId: '2',
+    categoryId: '3',
     name: 'Instant Cup Noodles',
     price: 50,
     quantity: '70 g cup',
@@ -66,7 +66,7 @@ export const products: Product[] = [
   },
   {
     id: 'prod-7',
-    categoryId: '2',
+    categoryId: '3',
     name: 'Cold Brew Coffee Can',
     price: 85,
     quantity: '250 ml',
@@ -75,7 +75,7 @@ export const products: Product[] = [
   },
   {
     id: 'prod-8',
-    categoryId: '2',
+    categoryId: '3',
     name: 'Roasted Trail Mix',
     price: 140,
     quantity: '150 g pouch',
@@ -84,7 +84,7 @@ export const products: Product[] = [
   },
   {
     id: 'prod-9',
-    categoryId: '3',
+    categoryId: '4',
     name: 'Rechargeable Desk Lamp',
     price: 549,
     quantity: '1 unit (USB-C)',
@@ -93,7 +93,7 @@ export const products: Product[] = [
   },
   {
     id: 'prod-10',
-    categoryId: '3',
+    categoryId: '4',
     name: 'Scientific Calculator',
     price: 899,
     quantity: '240 functions',
@@ -102,7 +102,7 @@ export const products: Product[] = [
   },
   {
     id: 'prod-11',
-    categoryId: '4',
+    categoryId: '5',
     name: 'Insulated Steel Bottle',
     price: 499,
     quantity: '750 ml',
@@ -111,7 +111,7 @@ export const products: Product[] = [
   },
   {
     id: 'prod-12',
-    categoryId: '4',
+    categoryId: '5',
     name: 'Leakproof Travel Mug',
     price: 349,
     quantity: '400 ml',
@@ -120,7 +120,7 @@ export const products: Product[] = [
   },
   {
     id: 'prod-13',
-    categoryId: '5',
+    categoryId: '6',
     name: 'Mesh Desk Organizer',
     price: 299,
     quantity: '6 compartments',
@@ -129,7 +129,7 @@ export const products: Product[] = [
   },
   {
     id: 'prod-14',
-    categoryId: '5',
+    categoryId: '6',
     name: '4-Socket Extension Board',
     price: 449,
     quantity: '2 m cord',
