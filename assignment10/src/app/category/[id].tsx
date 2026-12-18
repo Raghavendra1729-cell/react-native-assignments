@@ -128,7 +128,7 @@ export default function CategoryDetailScreen() {
 
   const handleAddProduct = (product: Product) => {
     const title = 'Cart Coming Soon';
-    const message = `${product.name} (₹${product.price}) — cart is coming soon!`;
+    const message = `${product.name} (₹${product.price}) - cart is coming soon!`;
 
     if (Platform.OS === 'web') {
       window.alert(`${title}\n\n${message}`);
