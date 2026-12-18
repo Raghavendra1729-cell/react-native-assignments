@@ -22,6 +22,11 @@ Progressive React Native + Expo Router + Supabase/PostgreSQL assignments buildin
 | [`assignment9/`](assignment9/) | `assignment-9` | `@supabase/supabase-js` SDK, `utils/supabase.ts`, `src/types/category.ts`, live `HomeScreen` fetch with cleanup guard & async UI states |
 | [`assignment10/`](assignment10/) | `assignment-10` | `src/types/product.ts` (`category_id`), `Promise.all` + `maybeSingle` + `eq`, layout-only odd-count grid padding, `src/data/` removed, live screenshots |
 
+## In-class feature
+| Folder | Topic |
+| --- | --- |
+| [`inclass-cart/`](inclass-cart/) | Class 5 cart feature on top of the assignment 10 app: `CartContext` with derived totals, floating cart bar, cart screen with +/- and remove, clear cart with confirm, and a bill summary |
+
 ## Running Any Assignment Locally
 
 ```bash
