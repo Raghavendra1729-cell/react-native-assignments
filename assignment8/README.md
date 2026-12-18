@@ -1,27 +1,52 @@
 # CampusStore
 
-CampusStore is a React Native + Expo Router mobile app for browsing everyday campus essentials. At **Assignment 8**, the Supabase/PostgreSQL Data API is locked down to read-only access for `anon` and `authenticated` roles with Row Level Security policies, and verified via REST API / Postman requests before integrating the mobile SDK in Assignment 9.
+CampusStore is a React Native app (Expo Router) for browsing campus essentials.
 
-## Milestone Progression
+In Assignment 8 I made the Data API read-only and tested it with Postman. The mobile app does not use Supabase yet. That is Assignment 9.
 
-| Milestone | Tag | Summary |
-| --- | --- | --- |
-| **Assignments 1-5** | `assignment-1` .. `assignment-5` | Mobile browsing UI with local mock arrays, navigation, `CategoryCard`, `ProductCard`, and 2-column `FlatList`. |
-| **Assignment 6** | `assignment-6` | PostgreSQL schema (`public.category`, `public.products`), constraints, foreign keys, RLS enabled, `.env.example`. |
-| **Assignment 7** | `assignment-7` | Seeded 6 campus categories and 18 products (`database/seed.sql`) plus 7 SQL query exercises (`database/queries.sql`). |
-| **Assignment 8** | `assignment-8` | Read-only role grants & RLS SELECT policies (`database/permissions.sql`), Postman collection, denied guest write & `is_available` visibility verification. |
+## Progress so far
 
-## Assignment 8 - Securing & Testing the Data API
+| Assignment | What I did |
+| --- | --- |
+| 1 to 5 | Home screen, search preview, tabs, category route, cards, FlatList (local data) |
+| 6 | Tables and constraints, RLS on |
+| 7 | Seed data and SQL queries |
+| 8 | Read-only grants, SELECT policies, Postman tests (this one) |
 
-- **Privileges (`database/permissions.sql`):** Revoked all privileges from `PUBLIC`, `anon`, and `authenticated`, then granted `USAGE` on `public` and `SELECT` only on `public.category` and `public.products`.
-- **RLS Policies:** Kept RLS enabled on both tables and added two clean `SELECT` policies (`"Anyone can read categories"` with `USING (true)` and `"Anyone can read available products"` with `USING (is_available = true)`), using `DROP POLICY IF EXISTS` to prevent duplicate policies.
-- **Role-Level Check (`database/verify_permissions.sql`):** Verified under `SET LOCAL ROLE anon` that `SELECT` succeeds, `INSERT`/`UPDATE`/`DELETE` fail with `insufficient_privilege`, and toggling `is_available = false` hides a product from guest reads until restored.
-- **Postman Collection (`postman/`):**
-  - [`CampusStore_Data_API.postman_collection.json`](postman/CampusStore_Data_API.postman_collection.json)
-  - [`CampusStore_Env.postman_environment.json`](postman/CampusStore_Env.postman_environment.json) *(blank placeholders - zero secrets committed)*
-- **Full Security Explanation & Redacted Evidence:** See [`docs/api-verification-evidence.md`](docs/api-verification-evidence.md).
+## What I set up
 
-## Run Locally
+- `database/permissions.sql` removes all privileges from `PUBLIC`, `anon` and `authenticated` on the two tables. Then it gives back `USAGE` on the `public` schema and `SELECT` on `category` and `products`. There is no INSERT, UPDATE or DELETE for the client roles.
+- RLS stays on. There are two SELECT policies. Categories are readable by everyone. Products are readable only when `is_available = true`. I used `DROP POLICY IF EXISTS` first so running the file twice does not create duplicates.
+- `database/verify_permissions.sql` switches to the `anon` role and checks that reads work, that INSERT, UPDATE and DELETE fail with `insufficient_privilege`, that the price did not change, and that setting `is_available = false` hides the product. It then puts it back.
+- The project URL and publishable key are on the Supabase Settings, API page. Only these two go in the client. The database password and the secret / service_role key never go in the app, Postman or git, because they skip RLS.
+
+## Exposure, grants and policies
+
+These are separate things.
+- Exposure: which tables the API serves at all.
+- Grants: which operations a role can do on a table.
+- Policies (RLS): which rows the role can see in that table.
+
+The full explanation is in [`docs/api-verification-evidence.md`](docs/api-verification-evidence.md).
+
+## Postman
+
+Files are in `postman/`:
+- `CampusStore_Data_API.postman_collection.json` has six requests: all categories, all products, products by category id, products under Rs 100 sorted by price, a guest PATCH on a price (must be denied), and a GET to check the price did not change.
+- `CampusStore_Env.postman_environment.json` has blank `SUPABASE_URL` and `SUPABASE_PUBLISHABLE_KEY`. I fill them in only on my machine and do not commit them.
+
+Every request sends the publishable key in the `apikey` header with no other auth.
+
+## Steps to repeat it
+
+1. In the SQL Editor run `schema.sql`, `seed.sql`, then `permissions.sql`.
+2. Run `verify_permissions.sql`. A clean run means every check passed.
+3. Import the collection and environment into Postman and fill in the URL and key.
+4. Send the six requests. Requests 1 to 4 should return 200 with JSON. Request 5 should return 403 with code `42501`. Request 6 should show the old price.
+
+The SQL outputs and the response JSON in the docs were produced on a local PostgreSQL copy using the `anon` role. Supabase gives the same results for the same SQL. The expected responses are written in the evidence file so I can compare them with what Postman shows in my project.
+
+## Run the app
 
 ```bash
 npm install

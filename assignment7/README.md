@@ -1,36 +1,60 @@
 # CampusStore
 
-CampusStore is a React Native + Expo Router mobile app for browsing everyday campus essentials. At **Assignment 7**, the PostgreSQL/Supabase catalogue is seeded with 6 original campus categories and 18 distinct products, along with SQL query exercises for filtering, searching, sorting, joining, aggregating, and performing a targeted image update. The mobile app remains on its Assignment 5 local arrays until Assignments 9-10.
+CampusStore is a React Native app (Expo Router) for browsing campus essentials.
 
-## Milestone Progression
+In Assignment 7 I filled the database with data and wrote SQL queries on it. The app still uses the local arrays from Assignment 5. It moves to live data in Assignments 9 and 10.
 
-| Milestone | Tag | Summary |
-| --- | --- | --- |
-| **Assignments 1-5** | `assignment-1` .. `assignment-5` | Static Home -> Controlled search & `CategoryCard` grid -> Stack + Tabs + dynamic `[id]` route -> `ProductCard` -> 2-column `FlatList` + empty/invalid states. |
-| **Assignment 6** | `assignment-6` | Relational schema (`public.category`, `public.products`), constraints, foreign keys, RLS enabled, `.env.example`. |
-| **Assignment 7** | `assignment-7` | Idempotent seed script (`database/seed.sql`), SQL query exercises (`database/queries.sql`), and verified query outputs (`database/query_results.md`). |
+## Progress so far
 
-## Assignment 7 - Seeded Campus Catalogue
+| Assignment | What I did |
+| --- | --- |
+| 1 to 5 | Home screen, search preview, CategoryCard, tabs, dynamic category route, ProductCard, two-column FlatList |
+| 6 | Tables `category` and `products` with constraints and RLS |
+| 7 | Seed data and SQL query exercises (this one) |
 
-- **6 original campus categories** and **18 distinct products** (all HTTPS Unsplash photos verified returning HTTP 200 `image/jpeg`):
-  - **Stationery:** 5 products *(odd count)*
-  - **Hostel Snacks:** 5 products *(odd count)*
-  - **Study Gear:** 3 products *(odd count)*
-  - **Bottles & Flasks:** 3 products *(odd count)*
-  - **Room Essentials:** 2 products *(even count)*
-  - **Campus Merch:** 0 products *(valid empty category for `LEFT JOIN` and later A10 empty-state testing)*
-- **Dynamic foreign key resolution:** `database/seed.sql` joins against `public.category` by category name (`JOIN public.category AS c ON c.name = v.category_name`) rather than hardcoding IDs like `1, 2, 3`.
-- **No duplicate seeds:** Combining a manual Table Editor insert (e.g. inserting `Stationery` first) with `database/seed.sql` skips existing rows via `ON CONFLICT (name) DO NOTHING` and `WHERE NOT EXISTS (...)`.
+## What is in the seed
 
-## SQL Files Included
+6 categories and 18 products.
 
-- [`database/schema.sql`](database/schema.sql) - Table definitions, constraints, foreign key (`ON UPDATE CASCADE ON DELETE RESTRICT`), and RLS enabled.
-- [`database/verify_constraints.sql`](database/verify_constraints.sql) - Controlled checks for unique, not-null, check, and FK constraints.
-- [`database/seed.sql`](database/seed.sql) - 6 categories and 18 products with dynamic category ID resolution.
-- [`database/queries.sql`](database/queries.sql) - All 7 SQL exercises (list all, filter by category, `ILIKE` search, `price < 100` & `ORDER BY price ASC`, `JOIN`, `LEFT JOIN` + `GROUP BY` counts, targeted `UPDATE` + verification).
-- [`database/query_results.md`](database/query_results.md) - Verified PostgreSQL output for seeding, idempotency, and every query exercise.
+| Category | Products |
+| --- | --- |
+| Stationery | 5 |
+| Hostel Snacks | 5 |
+| Study Gear | 3 |
+| Bottles & Flasks | 3 |
+| Room Essentials | 2 |
+| Campus Merch | 0 |
 
-## Run Locally
+Four categories have an odd number of products, so I can test the odd-count grid later. Campus Merch is empty on purpose. I need an empty category for the empty state in Assignment 10 and for the `LEFT JOIN` count.
+
+All images are Unsplash photos over HTTPS. Prices are numbers and the pack size is in `quantity` (for example "180 pages").
+
+## Avoiding duplicates and fixed ids
+
+- The seed does not type category ids. Each product joins to `category` on the category name, so it gets the real generated id.
+- I added Stationery by hand in the Table Editor first, then ran the seed. `ON CONFLICT (name) DO NOTHING` and `WHERE NOT EXISTS` skip rows that already exist. Running the seed again adds nothing.
+- Because that manual insert used up an id, the ids are 1, 3, 4, 5, 6, 7. This is why I never rely on ids being 1, 2, 3.
+
+## Files
+
+- [`database/schema.sql`](database/schema.sql) from Assignment 6
+- [`database/verify_constraints.sql`](database/verify_constraints.sql) from Assignment 6
+- [`database/seed.sql`](database/seed.sql) categories and products
+- [`database/queries.sql`](database/queries.sql) the 7 exercises: list all, one category, `ILIKE` search, under Rs 100 and sort by price, `JOIN`, `LEFT JOIN` with `GROUP BY`, targeted `UPDATE`
+- [`database/query_results.md`](database/query_results.md) the output of each one
+
+## How to run it in Supabase
+
+1. Run `schema.sql` in the SQL Editor if the tables are not there yet.
+2. Optionally add one category in the Table Editor (I added Stationery).
+3. Paste `seed.sql` and run it. The last two queries show 6 categories and 18 products.
+4. Open `queries.sql` and run the queries one at a time. The Results tab shows the rows. They should match `query_results.md`.
+
+The outputs in `query_results.md` come from a local PostgreSQL, since Supabase is Postgres and runs the same SQL. The ids in your project can differ if you inserted things by hand.
+
+The targeted update only changes the image of one product. It has a `WHERE` on name and category, and the `RETURNING` line shows that exactly one row changed.
+
+## Run the app
 
 ```bash
 npm install

@@ -1,18 +1,18 @@
--- Assignment 8: Configure read-only Data API grants and RLS SELECT policies
+-- Assignment 8: read-only grants and SELECT policies
 -- Run in the Supabase SQL Editor after schema.sql and seed.sql.
 
--- 1. Lock down table privileges so client roles are strictly read-only
+-- 1. Privileges: SELECT only for the client roles
 REVOKE ALL PRIVILEGES ON TABLE public.category, public.products
 FROM PUBLIC, anon, authenticated;
 
 GRANT USAGE ON SCHEMA public TO anon, authenticated;
 GRANT SELECT ON TABLE public.category, public.products TO anon, authenticated;
 
--- 2. Keep Row Level Security enabled on both catalogue tables
+-- 2. RLS stays on
 ALTER TABLE public.category ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.products ENABLE ROW LEVEL SECURITY;
 
--- 3. Replace policies cleanly (avoids duplicate permissive policies on reruns)
+-- 3. Policies (dropped first so a rerun does not make duplicates)
 DROP POLICY IF EXISTS "Anyone can read categories" ON public.category;
 DROP POLICY IF EXISTS "Anyone can read available products" ON public.products;
 
@@ -28,7 +28,7 @@ CREATE POLICY "Anyone can read available products"
   TO anon, authenticated
   USING (is_available = true);
 
--- 4. Verify RLS status, active policies, and exact table privileges
+-- 4. Check RLS, policies and privileges
 SELECT tablename, rowsecurity
 FROM pg_tables
 WHERE schemaname = 'public'

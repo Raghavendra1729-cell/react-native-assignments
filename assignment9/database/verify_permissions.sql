@@ -1,6 +1,6 @@
--- Assignment 8: Role-level runtime verification for anon read-only access and RLS
+-- Assignment 8: test as the anon role
+-- Writes must fail, and RLS must hide an unavailable product.
 
--- 1. Confirm anon can read all categories and available products, and cannot write
 DO $$
 DECLARE
   cat_count integer;
@@ -15,13 +15,13 @@ BEGIN
   WHERE name = 'Spiral Ruled Notebook'
   LIMIT 1;
 
-  -- Check normal anon reads
+  -- anon can read
   SET LOCAL ROLE anon;
   SELECT COUNT(*) INTO cat_count FROM public.category;
   SELECT COUNT(*) INTO prod_count FROM public.products;
   RAISE NOTICE 'PASS [anon SELECT]: categories = %, visible products = %', cat_count, prod_count;
 
-  -- Attempt a no-op UPDATE as anon (must fail with insufficient_privilege)
+  -- anon UPDATE must fail
   BEGIN
     UPDATE public.products SET price = price WHERE id = target_id;
     RAISE EXCEPTION 'FAIL: anon UPDATE was allowed';
@@ -29,7 +29,7 @@ BEGIN
     RAISE NOTICE 'PASS [anon UPDATE denied]: insufficient_privilege on public.products';
   END;
 
-  -- Attempt an INSERT as anon (must fail with insufficient_privilege)
+  -- anon INSERT must fail
   BEGIN
     INSERT INTO public.category (name, image)
     VALUES ('Unauthorized Category', 'https://example.com/nope.jpg');
@@ -38,7 +38,7 @@ BEGIN
     RAISE NOTICE 'PASS [anon INSERT denied]: insufficient_privilege on public.category';
   END;
 
-  -- Attempt a DELETE as anon (must fail with insufficient_privilege)
+  -- anon DELETE must fail
   BEGIN
     DELETE FROM public.products WHERE id = target_id;
     RAISE EXCEPTION 'FAIL: anon DELETE was allowed';
@@ -48,14 +48,14 @@ BEGIN
 
   RESET ROLE;
 
-  -- Verify price did not change
+  -- price must be unchanged
   SELECT price INTO price_after FROM public.products WHERE id = target_id;
   IF price_before <> price_after THEN
     RAISE EXCEPTION 'FAIL: price changed unexpectedly';
   END IF;
   RAISE NOTICE 'PASS [integrity]: product id=% price remains %', target_id, price_after;
 
-  -- Demonstrate RLS hiding an unavailable product from anon, then restore it
+  -- hide one product, check anon cannot see it
   UPDATE public.products SET is_available = false WHERE id = target_id;
 
   SET LOCAL ROLE anon;
@@ -66,7 +66,7 @@ BEGIN
   RAISE NOTICE 'PASS [RLS is_available=false]: anon visible products dropped from % to %', prod_count, hidden_prod_count;
   RESET ROLE;
 
-  -- Restore product availability
+  -- put it back
   UPDATE public.products SET is_available = true WHERE id = target_id;
   RAISE NOTICE 'PASS [restored]: product id=% is_available set back to true', target_id;
 END $$;

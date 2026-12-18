@@ -1,94 +1,72 @@
 # CampusStore
 
-CampusStore is a React Native + Expo Router mobile app for browsing everyday campus essentials - stationery, hostel snacks, study gear, bottles & flasks, room essentials, and campus merch - powered by a live, read-only Supabase/PostgreSQL backend.
+CampusStore is a React Native app (Expo Router) for browsing campus essentials like stationery, hostel snacks, study gear, bottles and room essentials. All categories and products now come live from a read-only Supabase / PostgreSQL database.
 
-Built strictly within the Weeks 1-3 syllabus (core RN primitives, `SafeAreaView`, `StyleSheet` & Flexbox, `useState`, `useEffect`, Expo Router Stack + Tabs + dynamic `[id]` routes, two-column `FlatList` with layout-only odd-count padding, PostgreSQL schema/constraints/RLS/grants, and `@supabase/supabase-js`). This is a browsing catalogue only; tapping **ADD** shows a product-specific placeholder alert with no cart state, authentication, or persistence.
+It is a browsing app only. The ADD button shows a placeholder alert. There is no cart, login or saved data.
 
 ## Architecture
 
 ```text
-React Native (Expo Router)
-  └── utils/supabase.ts (@supabase/supabase-js + EXPO_PUBLIC env vars)
-        └── HTTPS Data API (/rest/v1/category, /rest/v1/products)
-              └── PostgreSQL (anon / authenticated SELECT grants + RLS policies)
+Expo app
+  utils/supabase.ts          client built from EXPO_PUBLIC_ env vars
+    -> HTTPS Data API        /rest/v1/category and /rest/v1/products
+      -> PostgreSQL          SELECT grants for anon and authenticated, plus RLS policies
 
-HomeScreen (index.tsx) -> fetches live categories -> CategoryCard grid
-  └── Tap card -> /category/[id]
-        └── Promise.all([category maybeSingle, products eq(category_id)])
-              ├── Loading state
-              ├── Config / Request error state
-              ├── Unknown ID -> 404 Category not found
-              ├── Valid 0-item category -> ListEmptyComponent
-              └── Populated category -> 2-column FlatList + ProductCard (ADD -> Alert)
+Home (tabs/index.tsx)        loads categories, shows CategoryCard grid
+  tap a card -> /category/[id]
+    Promise.all([ category by id (maybeSingle), products with eq(category_id) ])
+      loading           spinner
+      request error     error box with message
+      unknown id        "Category not found"
+      no products       empty message
+      products          two-column FlatList of ProductCard (ADD shows an alert)
 ```
 
-## Milestone Progression (Assignments 1-10)
+## Progress (Assignments 1 to 10)
 
-| Milestone | Tag | Summary |
-| --- | --- | --- |
-| **Assignment 1** | `assignment-1` | Static CampusStore Home shell with `SafeAreaView`, Flexbox header row, search `TextInput`, and `ScrollView` intro. |
-| **Assignment 2** | `assignment-2` | Controlled search (`useState`), conditional `Clear` button & preview, typed categories, reusable `CategoryCard`, 2-column grid, and alert. |
-| **Assignment 3** | `assignment-3` | Root `Stack` + `(tabs)` navigation (`Home` / `Explore`), dynamic `src/app/category/[id].tsx`, `useLocalSearchParams`, and fallback not-found UI. |
-| **Assignment 4** | `assignment-4` | Typed products linked by category ID, reusable `ProductCard` (`₹` price, quantity, 2-line name, `ADD` alert), and filtered listing. |
-| **Assignment 5** | `assignment-5` | Two-column `FlatList` (`numColumns={2}`, `ListHeaderComponent`, `ListEmptyComponent`) and distinct empty vs. invalid-category views. |
-| **Assignment 6** | `assignment-6` | PostgreSQL schema (`public.category`, `public.products`), identity PKs, FK (`ON UPDATE CASCADE ON DELETE RESTRICT`), nonnegative `CHECK`s, RLS enabled. |
-| **Assignment 7** | `assignment-7` | Idempotent seed script (`database/seed.sql` - 6 categories, 18 products with odd counts 3 & 5) and 7 SQL query exercises (`database/queries.sql`). |
-| **Assignment 8** | `assignment-8` | Read-only `anon`/`authenticated` `SELECT` grants, RLS policies (`is_available = true`), Postman collection, and denied guest write verification. |
-| **Assignment 9** | `assignment-9` | Installed `@supabase/supabase-js`, added `utils/supabase.ts` & `src/types/category.ts`, migrated `HomeScreen` to live Supabase categories with cleanup guard. |
-| **Assignment 10** | `assignment-10` | Added `src/types/product.ts` (`category_id`), migrated `category/[id].tsx` to `Promise.all` + `maybeSingle` + `eq`, fixed odd-count grid with a layout-only empty cell, and removed `src/data/` completely. |
+| Assignment | What I did |
+| --- | --- |
+| 1 | Static Home screen: SafeAreaView, header row, search box, ScrollView |
+| 2 | Controlled search with Clear button and preview, typed categories, CategoryCard grid |
+| 3 | Stack and Tabs, dynamic `category/[id]` route, not-found screen |
+| 4 | Typed products, ProductCard, ADD alert |
+| 5 | Two-column FlatList with header and empty component |
+| 6 | Tables `category` and `products`, constraints, RLS on |
+| 7 | Seed data (6 categories, 18 products) and 7 SQL exercises |
+| 8 | Read-only grants, SELECT policies, Postman tests |
+| 9 | Supabase SDK and live categories on Home |
+| 10 | Live products on the category screen, `src/data/` removed |
 
-## Folder Structure
+## What I did in this assignment
+
+- `src/types/product.ts` has `id`, `name`, `image`, `category_id`, `quantity` and `price`. I use `category_id` everywhere instead of `categoryId`.
+- `src/app/category/[id].tsx` reads the route id and asks Supabase for the category (`maybeSingle`) and its products (`eq('category_id', id)`) at the same time with `Promise.all`. The filtering happens in the database.
+- The effect depends on `[id]`, so it runs again when the id changes. At the start it clears the old category and products. An `active` flag in the cleanup ignores a response that arrives after the screen left or the id changed.
+- Ids are converted with `String(...)` and price with `Number(...)`.
+- Four different screens: loading, request error, category not found, and a real category with no products.
+- If the route id is not a number, it shows "Category not found" without calling the database. A number that matches no row also shows "Category not found".
+- The grid is a two-column FlatList with `keyExtractor`, a header with the category name and the real product count, and an empty component. For an odd number of products I add one empty cell that exists only in the list data, so the last card keeps the same width. It is not a database row and it is not counted in the header.
+- I deleted `src/data/`. Nothing in the app imports it.
+- The ADD button on a product still shows an alert with the product name and price. It does not write anything.
+
+## Folder structure
 
 ```text
-campusstore-mobile/
-├── database/
-│   ├── schema.sql
-│   ├── verify_constraints.sql
-│   ├── constraint_results.md
-│   ├── seed.sql
-│   ├── queries.sql
-│   ├── query_results.md
-│   ├── permissions.sql
-│   └── verify_permissions.sql
-├── docs/
-│   └── api-verification-evidence.md
-├── postman/
-│   ├── CampusStore_Data_API.postman_collection.json
-│   └── CampusStore_Env.postman_environment.json
-├── screenshots/
-│   ├── home-live.png
-│   ├── category-stationery-odd-grid.png
-│   ├── category-empty-live.png
-│   ├── category-not-found-live.png
-│   ├── explore-live.png
-│   └── home-config-error.png
-├── utils/
-│   └── supabase.ts
-├── src/
-│   ├── app/
-│   │   ├── _layout.tsx
-│   │   ├── (tabs)/
-│   │   │   ├── _layout.tsx
-│   │   │   ├── index.tsx
-│   │   │   └── explore.tsx
-│   │   └── category/
-│   │       └── [id].tsx
-│   ├── components/
-│   │   ├── CategoryCard.tsx
-│   │   └── ProductCard.tsx
-│   └── types/
-│       ├── category.ts
-│       └── product.ts
-├── .env.example
-├── .gitignore
-├── app.json
-├── package.json
-└── tsconfig.json
+database/       schema.sql, verify_constraints.sql, constraint_results.md,
+                seed.sql, queries.sql, query_results.md,
+                permissions.sql, verify_permissions.sql
+docs/           api-verification-evidence.md
+postman/        collection and environment template
+screenshots/    app screenshots used below
+utils/          supabase.ts
+src/app/        _layout.tsx, (tabs)/index.tsx, (tabs)/explore.tsx, category/[id].tsx
+src/components/ CategoryCard.tsx, ProductCard.tsx
+src/types/      category.ts, product.ts
 ```
 
-## Database Schema & Relationship
+## Schema
 
-Each category can contain many products, and every product references one existing category via `products.category_id` (`ON UPDATE CASCADE ON DELETE RESTRICT`).
+One category has many products. Each product has one `category_id` that points to an existing category.
 
 ```mermaid
 erDiagram
@@ -112,17 +90,11 @@ erDiagram
     }
 ```
 
-### TypeScript Models (`src/types/`)
+The foreign key is `ON UPDATE CASCADE ON DELETE RESTRICT`. A category that still has products cannot be deleted.
 
 ```ts
-// src/types/category.ts
-export type Category = {
-  id: string;
-  name: string;
-  image: string;
-};
+export type Category = { id: string; name: string; image: string };
 
-// src/types/product.ts
 export type Product = {
   id: string;
   name: string;
@@ -133,61 +105,73 @@ export type Product = {
 };
 ```
 
-Database numeric `bigint` IDs are normalized to strings (`String(...)`) for Expo Router dynamic params, and `numeric(10, 2)` prices are normalized with `Number(...)` so currency formatting (`₹`) stays in the UI layer.
+## Security model
 
-## Security Model
+1. Only `public.category` and `public.products` are exposed through the Data API.
+2. `anon` and `authenticated` have SELECT only. INSERT, UPDATE and DELETE are not granted (`database/permissions.sql`).
+3. RLS is on for both tables. Categories can all be read. Products can be read only if `is_available = true`. There are no write policies.
+4. The app has only the project URL and the publishable key. The database password and secret / service_role key are never in the app or in git.
+5. I tested this with the guest key in Postman. A PATCH on a price returned 403 and the price stayed the same. See `docs/api-verification-evidence.md`.
 
-1. **Table Exposure:** Only `public.category` and `public.products` are exposed through the Data API.
-2. **Operation Privileges (`database/permissions.sql`):** `PUBLIC`, `anon`, and `authenticated` have all privileges revoked and are granted `SELECT` only (no `INSERT`, `UPDATE`, or `DELETE`).
-3. **Row-Level Security (`RLS`):** Enabled on both tables. `category` permits `SELECT` (`USING (true)`); `products` permits `SELECT` only for available items (`USING (is_available = true)`).
-4. **Client Keys:** Only the public `EXPO_PUBLIC_SUPABASE_URL` and `EXPO_PUBLIC_SUPABASE_KEY` (publishable key) are used in the mobile bundle. Database passwords, secret/service-role keys, and `.env` files are never committed.
+## Setup
 
-## Setup Instructions
-
-1. Run the SQL files in order inside your Supabase SQL Editor:
-   - `database/schema.sql`
-   - `database/seed.sql`
-   - `database/permissions.sql`
-2. Configure environment variables:
+1. In the Supabase SQL Editor run `database/schema.sql`, then `database/seed.sql`, then `database/permissions.sql`.
+2. Copy the env file and fill in your own values:
    ```bash
    cp .env.example .env
    ```
-   Fill in your Supabase project URL and publishable key:
    ```env
    EXPO_PUBLIC_SUPABASE_URL=https://your-project-ref.supabase.co
    EXPO_PUBLIC_SUPABASE_KEY=your_publishable_key
    ```
-3. Install dependencies, type-check, and start Expo (clear Metro cache after `.env` changes):
+3. Install, type-check and start. The `-c` clears the Metro cache, which is needed after changing `.env`.
    ```bash
    npm install
    npx tsc --noEmit
    npx expo start -c
    ```
 
-## Known Image URL & Network Notes
+## Images and network
 
-- All 24 seeded category and product photos use direct HTTPS Unsplash URLs verified returning HTTP `200` (`image/jpeg`).
-- Because third-party image hosts can change or be unreachable on restricted campus Wi-Fi, both `CategoryCard` and `ProductCard` handle `Image` `onError` with a clean initials fallback tile so layouts never break. Owned file storage (Supabase Storage) is out of scope for Week 3.
+The 24 seeded images are Unsplash URLs. Third-party image hosts can be slow or blocked on campus Wi-Fi. If an image fails to load, `CategoryCard` and `ProductCard` show the first letters of the name on a coloured tile, so the layout does not break. I did not use Supabase Storage because it is outside this week's scope.
 
-## Verified Test Scenarios
+## Test scenarios
 
-1. **Database Constraints & Queries:** Verified `schema.sql`, `verify_constraints.sql` (negative price, negative stock, duplicate name, `NULL`, invalid FK, `ON DELETE RESTRICT`), `seed.sql` (idempotent 6 categories + 18 products), `queries.sql`, and `permissions.sql` (`anon` `SELECT` allowed, `INSERT`/`UPDATE`/`DELETE` denied with `42501`, `is_available = false` hidden via RLS).
-2. **Live Home Screen (`390×844`):** Loads all 6 categories from the database (`Stationery`, `Hostel Snacks`, `Study Gear`, `Bottles & Flasks`, `Room Essentials`, `Campus Merch`) with search preview (`Searching for: notebooks`) and `Clear` button intact.
-3. **Odd-Count Two-Column Grid (Stationery - 5 items):** Loads 5 products via `Promise.all` + `maybeSingle` + `eq`. Header shows `5 items available` (excluding the layout-only empty cell), and all 5 cards measure an identical `173px` width (`0px` stretch on the 5th card).
-4. **Live Database Update & New Product Visibility:** Updated `Spiral Ruled Notebook` price from `65` to `75` in PostgreSQL, reopened Stationery, confirmed `₹75` rendered immediately without source edits, then restored `65`. Because every category open fetches fresh rows from PostgreSQL with zero local fallback, newly inserted available products also appear immediately on reopen.
-5. **Placeholder `ADD` Alert:** Tapping `ADD` on `Spiral Ruled Notebook` displays `"Cart Coming Soon - Spiral Ruled Notebook (₹65) - cart is coming soon!"` with no cart state mutations.
-6. **Valid Empty Category (`Campus Merch`):** Opening `Campus Merch` (generated ID `6` on a fresh batch seed, or `7` when preceded by a manual insert conflict as seen in `database/query_results.md`) renders `"0 items available"` and `ListEmptyComponent` (`"RESTOCKING - No products in Campus Merch yet"`).
-7. **Unknown Category ID (`/category/999`):** Renders the distinct `"404 - Category not found"` screen with `"Back to Home"` and zero console errors.
-8. **Category Switching, Tabs & Back Navigation:** Switching between `Home`, `Explore` quick-jump chips, and multiple categories resets stale state on every `[id]` change and navigates back cleanly.
-9. **Missing `.env` Configuration:** Starting Expo without `.env` renders `"Unable to load categories - Supabase is not configured..."` cleanly without crashing or falling back to mock data.
-10. **TypeScript & Cleanup Check:** `npx tsc --noEmit` passes with 0 errors and zero references to `src/data/` remain anywhere in the project.
+1. Database: `verify_constraints.sql` (negative price, negative stock, duplicate name, null, bad foreign key, delete with products), the seed run twice, the query exercises, and `verify_permissions.sql` (anon can read, write fails with `42501`, `is_available = false` hides a product). I ran these on a local PostgreSQL. The same SQL runs in the Supabase SQL Editor.
+2. Home loads the 6 categories, and search preview and Clear still work.
+3. Stationery has 5 products. The header says "5 items available" and all five cards have the same width.
+4. Update a product in the database (for example the notebook price 65 to 75), reopen the category and the new price shows. A product I insert shows up the same way. No source edit is needed.
+5. ADD on Spiral Ruled Notebook shows "Cart Coming Soon" with the name and price.
+6. Campus Merch has no products. It shows "0 items available" and the "No products in Campus Merch yet" message.
+7. `/category/999` shows "Category not found" with a Back to Home button.
+8. Switching between categories, using Back and using the tabs works, and the previous category data is cleared when the id changes.
+9. With no `.env`, Home shows the setup error and does not crash or use fake data.
+10. `npx tsc --noEmit` passes, and nothing refers to `src/data/`.
 
 ## Screenshots
 
-| Live Home | Odd-Count Grid (5 Stationery Items) | Valid Empty Category (`Campus Merch`) |
+| Live Home | Stationery, 5 products | Empty category (Campus Merch) |
 | --- | --- | --- |
-| ![Live Home](screenshots/home-live.png) | ![Stationery Odd Grid](screenshots/category-stationery-odd-grid.png) | ![Empty Category](screenshots/category-empty-live.png) |
+| ![Live Home](screenshots/home-live.png) | ![Stationery](screenshots/category-stationery-odd-grid.png) | ![Empty category](screenshots/category-empty-live.png) |
 
-| Unknown Route (`/category/999`) | Missing `.env` Config State | Live Explore Tab |
+| Unknown id | No .env | Explore tab |
 | --- | --- | --- |
-| ![Category Not Found](screenshots/category-not-found-live.png) | ![Missing Config Error](screenshots/home-config-error.png) | ![Explore Tab](screenshots/explore-live.png) |
+| ![Not found](screenshots/category-not-found-live.png) | ![Config error](screenshots/home-config-error.png) | ![Explore](screenshots/explore-live.png) |
+
+## Viva answers
+
+1. Why a hosted database and not bundled arrays? The shop can change the catalogue in one place and every phone sees it without a new app build. With arrays I would have to rebuild and release the app for every price change.
+2. Supabase vs PostgreSQL? PostgreSQL is the database. Supabase is a hosted service that runs Postgres and adds the Data API, auth, the dashboard and storage around it.
+3. How do primary and foreign keys protect the data? The primary key makes every row unique. The foreign key means a product must point to a category that exists, and `ON DELETE RESTRICT` stops me deleting a category that still has products. So there are no orphan products.
+4. Why numeric price and text quantity? Price is used for maths and sorting, and numeric is exact. Quantity is a description like "750 ml" or "Set of 5", so text fits. Stock count is a separate integer column.
+5. Grant vs RLS policy? A grant says which operations a role may run on a table at all. A policy says which rows that role can touch. Both must allow it.
+6. Why is the publishable key fine in the app? It only identifies the project and runs as `anon`, which has SELECT only. Even if someone copies it, they can do only what the grants and policies allow.
+7. Why test with the guest key and not the secret key? The secret key skips RLS and the limits, so it would succeed at everything and prove nothing. The guest key is what real users have.
+8. Why does a SQL Editor query not prove public API access? The editor runs as a powerful database role. The public API runs as `anon`. Only a request with the guest key shows what the public can really do.
+9. What does the dependency array of useEffect control? When the effect runs again. `[]` runs once on mount. `[id]` runs again every time the route id changes.
+10. `eq` and `maybeSingle` vs local `filter` and `find`? `eq` filters inside the database, so only matching rows are sent over the network. `maybeSingle` returns one row or `null` and does not throw when nothing matches. `filter` and `find` work on data that is already in memory.
+11. Why change ids to strings? The database gives bigint numbers, but router params are strings. Using strings everywhere makes the comparison and navigation consistent.
+12. How does Promise.all help? The category request and the products request do not depend on each other, so they run at the same time. The screen waits for the slower one, not for both one after another.
+13. Why four separate states? They mean different things to the user. Loading means wait. An error means the request failed and they can retry. Empty means the category is real but has no products. Not found means the id does not exist. One message for all of them would mislead.
+14. Why is the empty grid cell only in the UI? It is there only to keep the last card the same width. If I added it to the database it would be a fake product that shows up in other places and in counts.
+15. Does ADD write to the database? No. It only shows an alert. The anon role cannot write anyway.

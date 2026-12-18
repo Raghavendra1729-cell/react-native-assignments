@@ -52,7 +52,7 @@ export default function CategoryDetailScreen() {
 
       const routeId = typeof id === 'string' ? id.trim() : '';
       if (!routeId || !/^\d+$/.test(routeId)) {
-        // Non-numeric route params cannot match a bigint primary key; show not found cleanly.
+        // a non-numeric id can never match the bigint key, so go straight to not found
         setLoading(false);
         return;
       }
@@ -137,7 +137,7 @@ export default function CategoryDetailScreen() {
     }
   };
 
-  // Layout-only empty cell keeps the last card equal width on odd counts without faking DB data.
+  // empty cell only for layout, so the last card on an odd count keeps its width (not a db row)
   const gridItems: GridCell[] = categoryProducts.map((product) => ({
     key: `product-${product.id}`,
     product,

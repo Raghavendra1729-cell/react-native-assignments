@@ -1,8 +1,8 @@
-# Assignment 6 - Verified Schema, RLS & Constraint Test Output
+# Assignment 6 - Schema and constraint test output
 
-Output recorded after running `database/schema.sql` followed by `database/verify_constraints.sql`.
+This is the output of `database/schema.sql` followed by `database/verify_constraints.sql`. I ran it on a local PostgreSQL. The same files can be pasted into the Supabase SQL Editor, and the results should look the same.
 
-## 1. Tables & Row Level Security (`pg_tables`)
+## 1. Tables and RLS (`pg_tables`)
 
 ```text
  tablename | rowsecurity 
@@ -12,7 +12,7 @@ Output recorded after running `database/schema.sql` followed by `database/verify
 (2 rows)
 ```
 
-## 2. Active Policies (`pg_policies`)
+## 2. Policies (`pg_policies`)
 
 ```text
  schemaname | tablename | policyname 
@@ -20,9 +20,9 @@ Output recorded after running `database/schema.sql` followed by `database/verify
 (0 rows)
 ```
 
-No broad write policies exist at Assignment 6; read-only `SELECT` policies are configured in Assignment 8.
+There are no policies yet. Read policies are added in Assignment 8.
 
-## 3. Columns & Nullability (`information_schema.columns`)
+## 3. Columns (`information_schema.columns`)
 
 ```text
  table_name | column_name  |        data_type         | is_nullable | column_default 
@@ -43,7 +43,7 @@ No broad write policies exist at Assignment 6; read-only `SELECT` policies are c
 (13 rows)
 ```
 
-## 4. Controlled Constraint Verification (`BEGIN; ... ROLLBACK;`)
+## 4. Constraint tests (inside BEGIN and ROLLBACK)
 
 ```text
 BEGIN
@@ -59,4 +59,4 @@ DO
 ROLLBACK
 ```
 
-All test inserts were rolled back cleanly, leaving both tables empty and ready for Assignment 7 seeding.
+Everything was rolled back, so both tables are still empty before the Assignment 7 seed.

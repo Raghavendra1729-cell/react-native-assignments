@@ -1,27 +1,26 @@
 # CampusStore
 
-CampusStore is a campus essentials browsing app I am building with Expo and React Native. Students will be able to look through stationery, snacks, study gear, bottles and room essentials. It is only for browsing, there is no checkout.
+CampusStore is a small app for browsing campus essentials like stationery, snacks, study gear and bottles. I made it with Expo and React Native. It is only for browsing. There is no cart or checkout.
 
 ## Assignment 1: Home screen
 
-This first milestone is a static home screen.
+This one is a static home screen.
 
-What is on the screen:
-- A header with the app name, the tagline "Ready for your next class" and the delivery location. The name and location sit in one row using `flexDirection: 'row'`.
-- A search `TextInput` with a placeholder that tells you what to search for. It is uncontrolled for now.
-- A `ScrollView` with the "Shop by Category" title and a short intro. The category cards come in the next assignment.
+- The header has the app name, the tagline "Ready for your next class" and the delivery location. The name and location are in one row with `flexDirection: 'row'`.
+- There is a search `TextInput` with a placeholder. It is uncontrolled for now.
+- Below the header is a `ScrollView` with the "Shop by Category" title and a short intro. The category cards come later.
+- I used `SafeAreaView` so the content stays out of the notch area.
+- All text is inside `Text`. Styles are in `StyleSheet.create` at the bottom of the file.
 
-How it is built:
-- `SafeAreaView` from `react-native-safe-area-context` so nothing goes under the notch.
-- All text is inside `Text`, nothing is written directly inside a `View`.
-- Styles are all in `StyleSheet.create` at the bottom of `src/app/index.tsx`.
+## Assignment 2: Search and categories
 
-## Assignment 2: Interactive Home + Data-Driven Categories
-
-- Added controlled search bar state (`searchQuery` with `useState`), conditional `Clear` button, and `"Searching for: ..."` preview when trimmed input is nonempty (no filtering yet).
-- Created `src/data/categories.ts` with `Category` type and 6 campus categories (`Stationery`, `Hostel Snacks`, `Study Gear`, `Bottles & Flasks`, `Room Essentials`, `Campus Merch`).
-- Created reusable `src/components/CategoryCard.tsx` with accessible `Pressable`, remote `Image` with fallback state, and typed `onPress` callback.
-- Rendered the responsive 2-column category grid using `categories.map` and `flexWrap: 'wrap'`, showing an `Alert` with the selected category name on tap.
+- The search box is now controlled. The text is kept in `searchQuery` with `useState`, and I use `value` and `onChangeText`.
+- The Clear button only shows when the input is not empty.
+- When the trimmed text is not empty, the screen shows "Searching for: ...". It does not filter anything yet.
+- `src/data/categories.ts` has the `Category` type and 6 categories I made up for campus: Stationery, Hostel Snacks, Study Gear, Bottles & Flasks, Room Essentials and Campus Merch.
+- `src/components/CategoryCard.tsx` takes a `category` and an `onPress` callback. It shows the image and the name inside a `Pressable`. If the image fails to load it shows the first two letters instead.
+- Home uses `categories.map` with `key={category.id}` in a two column grid made with `flexWrap: 'wrap'`.
+- Tapping a card shows an `Alert` with the category name.
 
 ## Run it
 
@@ -30,4 +29,4 @@ npm install
 npx expo start
 ```
 
-Then open it in Expo Go on a phone or press `i` / `a` for a simulator.
+Then open it in Expo Go on a phone, or press `i` or `a` for a simulator, or `w` for web. `npx tsc --noEmit` passes with no errors.

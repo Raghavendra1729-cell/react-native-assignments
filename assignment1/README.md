@@ -1,20 +1,16 @@
 # CampusStore
 
-CampusStore is a campus essentials browsing app I am building with Expo and React Native. Students will be able to look through stationery, snacks, study gear, bottles and room essentials. It is only for browsing, there is no checkout.
+CampusStore is a small app for browsing campus essentials like stationery, snacks, study gear and bottles. I made it with Expo and React Native. It is only for browsing. There is no cart or checkout.
 
 ## Assignment 1: Home screen
 
-This first milestone is a static home screen.
+This one is a static home screen.
 
-What is on the screen:
-- A header with the app name, the tagline "Ready for your next class" and the delivery location. The name and location sit in one row using `flexDirection: 'row'`.
-- A search `TextInput` with a placeholder that tells you what to search for. It is uncontrolled for now.
-- A `ScrollView` with the "Shop by Category" title and a short intro. The category cards come in the next assignment.
-
-How it is built:
-- `SafeAreaView` from `react-native-safe-area-context` so nothing goes under the notch.
-- All text is inside `Text`, nothing is written directly inside a `View`.
-- Styles are all in `StyleSheet.create` at the bottom of `src/app/index.tsx`.
+- The header has the app name, the tagline "Ready for your next class" and the delivery location. The name and location are in one row with `flexDirection: 'row'`.
+- There is a search `TextInput` with a placeholder. It is uncontrolled for now.
+- Below the header is a `ScrollView` with the "Shop by Category" title and a short intro. The category cards come later.
+- I used `SafeAreaView` so the content stays out of the notch area.
+- All text is inside `Text`. Styles are in `StyleSheet.create` at the bottom of the file.
 
 ## Run it
 
@@ -23,4 +19,4 @@ npm install
 npx expo start
 ```
 
-Then open it in Expo Go on a phone or press `i` / `a` for a simulator.
+Then open it in Expo Go on a phone, or press `i` or `a` for a simulator, or `w` for web. `npx tsc --noEmit` passes with no errors.

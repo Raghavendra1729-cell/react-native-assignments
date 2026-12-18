@@ -1,10 +1,10 @@
-# Assignment 7 - Verified SQL Seed & Query Results
+# Assignment 7 - Seed and query results
 
-Executed on PostgreSQL after running `database/schema.sql`.
+I ran these on a local PostgreSQL after `database/schema.sql`. Supabase is Postgres underneath, so the same files work in its SQL Editor and the rows should match. Only the ids can differ, which is why the seed looks ids up by name.
 
-## 1. Manual Single Insert + Batch Seed (`database/seed.sql`)
+## 1. One manual insert, then the batch seed
 
-First inserted `Stationery` individually (matching the Supabase Table Editor workflow), then ran `database/seed.sql`:
+First I inserted `Stationery` by itself, the same as adding one row in the Table Editor. Then I ran `database/seed.sql`:
 
 ```text
  id |    name    
@@ -14,7 +14,7 @@ First inserted `Stationery` individually (matching the Supabase Table Editor wor
 INSERT 0 1
 ```
 
-Running `database/seed.sql` inserted the remaining 5 categories (skipping `Stationery` via `ON CONFLICT (name) DO NOTHING`) and all 18 products by resolving actual category IDs via `JOIN`:
+The seed added the other 5 categories (`Stationery` was skipped by `ON CONFLICT (name) DO NOTHING`) and all 18 products. The category ids come from a `JOIN` on the name:
 
 ```text
 INSERT 0 5
@@ -31,9 +31,9 @@ INSERT 0 18
 (1 row)
 ```
 
-Notice that `Hostel Snacks` received `id = 3` (skipping `2` because PostgreSQL advances identity sequences on conflict), confirming why `seed.sql` resolves `category_id` from `category.name` instead of assuming sequential IDs. Re-running `database/seed.sql` produced `INSERT 0 0` on both tables with zero duplicate rows.
+`Hostel Snacks` got `id = 3`, not 2. Postgres uses up an identity number even when the insert is skipped by a conflict. That is why the seed finds `category_id` by name and does not assume 1, 2, 3. When I ran the seed a second time it printed `INSERT 0 0` for both tables, so there were no duplicates.
 
-## 2. Query Exercise Results (`database/queries.sql`)
+## 2. Query results (`database/queries.sql`)
 
 ### 2.1a List all categories
 ```text
@@ -73,7 +73,7 @@ Notice that `Hostel Snacks` received `id = 3` (skipping `2` because PostgreSQL a
 (18 rows)
 ```
 
-### 2.2 Products in `Stationery` (5 items - odd count)
+### 2.2 Products in Stationery (5 items)
 ```text
  id |           name           |     quantity     | price  
 ----+--------------------------+------------------+--------
@@ -85,7 +85,7 @@ Notice that `Hostel Snacks` received `id = 3` (skipping `2` because PostgreSQL a
 (5 rows)
 ```
 
-### 2.3 Case-insensitive search (`ILIKE '%bottle%'`)
+### 2.3 Search with `ILIKE '%bottle%'`
 ```text
  id |          name          |   quantity   | price  
 ----+------------------------+--------------+--------
@@ -94,7 +94,7 @@ Notice that `Hostel Snacks` received `id = 3` (skipping `2` because PostgreSQL a
 (2 rows)
 ```
 
-### 2.4a Products below ₹100 sorted ascending
+### 2.4a Products below Rs 100
 ```text
  id |           name           |     quantity     | price 
 ----+--------------------------+------------------+-------
@@ -108,7 +108,7 @@ Notice that `Hostel Snacks` received `id = 3` (skipping `2` because PostgreSQL a
 (7 rows)
 ```
 
-### 2.4b All products sorted by ascending price
+### 2.4b All products by price
 ```text
  id |           name           |     quantity     | price  
 ----+--------------------------+------------------+--------
@@ -133,7 +133,7 @@ Notice that `Hostel Snacks` received `id = 3` (skipping `2` because PostgreSQL a
 (18 rows)
 ```
 
-### 2.5 Join products to category names (`INNER JOIN`)
+### 2.5 Products with category names (`JOIN`)
 ```text
  id |       product_name       |     quantity     | price  |  category_name   
 ----+--------------------------+------------------+--------+------------------
@@ -158,7 +158,7 @@ Notice that `Hostel Snacks` received `id = 3` (skipping `2` because PostgreSQL a
 (18 rows)
 ```
 
-### 2.6 Count products per category (`LEFT JOIN ... GROUP BY`)
+### 2.6 Count per category (`LEFT JOIN` and `GROUP BY`)
 ```text
  id |  category_name   | product_count 
 ----+------------------+---------------
@@ -171,9 +171,9 @@ Notice that `Hostel Snacks` received `id = 3` (skipping `2` because PostgreSQL a
 (6 rows)
 ```
 
-`Campus Merch` appears with `product_count = 0` because `LEFT JOIN` retains categories that have no matching rows in `products`.
+`Campus Merch` shows 0 because `LEFT JOIN` keeps categories that have no products. An inner join would have dropped it.
 
-### 2.7 Targeted `UPDATE` on a single product's image URL and verification `SELECT`
+### 2.7 Update one image URL
 ```text
 -- UPDATE ... RETURNING
  id |         name          |                                           image                                           
@@ -189,4 +189,4 @@ UPDATE 1
 (1 row)
 ```
 
-Only the single intended row (`UPDATE 1`) was modified, confirmed immediately by the follow-up `SELECT`.
+`UPDATE 1` means only one row changed, and the `SELECT` after it shows that row.

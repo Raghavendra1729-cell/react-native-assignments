@@ -5,9 +5,9 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { categories } from '@/data/categories';
 
 const pickupZones = [
-  { id: 'block-c', name: 'Hostel Block C Desk', hours: '8:00 AM – 11:00 PM' },
-  { id: 'library', name: 'Central Library Kiosk', hours: '9:00 AM – 9:00 PM' },
-  { id: 'student-center', name: 'Student Activity Center', hours: '10:00 AM – 8:00 PM' },
+  { id: 'block-c', name: 'Hostel Block C Desk', hours: '8:00 AM to 11:00 PM' },
+  { id: 'library', name: 'Central Library Kiosk', hours: '9:00 AM to 9:00 PM' },
+  { id: 'student-center', name: 'Student Activity Center', hours: '10:00 AM to 8:00 PM' },
 ];
 
 export default function ExploreScreen() {
