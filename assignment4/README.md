@@ -46,3 +46,13 @@ npx expo start
 ```
 
 Then open it in Expo Go on a phone, or press `i` or `a` for a simulator, or `w` for web. `npx tsc --noEmit` passes with no errors.
+
+## Screenshots
+
+![Home](screenshots/home.png)
+![Stationery products](screenshots/category-stationery.png)
+![Category not found](screenshots/category-not-found.png)
+
+## Demo
+
+--video--
