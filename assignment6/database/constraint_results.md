@@ -1,6 +1,15 @@
 # Assignment 6 - Schema and constraint test output
 
-This is the output of `database/schema.sql` followed by `database/verify_constraints.sql`. I ran it on a local PostgreSQL. The same files can be pasted into the Supabase SQL Editor, and the results should look the same.
+I ran `database/schema.sql` and then `database/verify_constraints.sql` on my own Supabase project (`campusstore`, region ap-south-1). The output below is exactly what I got. I ran the verify file straight after the schema, before any data was added.
+
+The schema run printed:
+
+```text
+CREATE TABLE
+CREATE TABLE
+ALTER TABLE
+ALTER TABLE
+```
 
 ## 1. Tables and RLS (`pg_tables`)
 
@@ -47,16 +56,16 @@ There are no policies yet. Read policies are added in Assignment 8.
 
 ```text
 BEGIN
-NOTICE:  PASS: Generated category id = 1
-NOTICE:  PASS: Duplicate category name rejected (unique_violation)
-NOTICE:  PASS: NULL category name rejected (not_null_violation)
-NOTICE:  PASS: NULL product name rejected (not_null_violation)
-NOTICE:  PASS: Negative price rejected (check_violation)
-NOTICE:  PASS: Negative stock rejected (check_violation)
-NOTICE:  PASS: Invalid category_id rejected (foreign_key_violation)
-NOTICE:  PASS: Deleting referenced category blocked by ON DELETE RESTRICT
+psql:verify_constraints.sql:99: NOTICE:  PASS: Generated category id = 1
+psql:verify_constraints.sql:99: NOTICE:  PASS: Duplicate category name rejected (unique_violation)
+psql:verify_constraints.sql:99: NOTICE:  PASS: NULL category name rejected (not_null_violation)
+psql:verify_constraints.sql:99: NOTICE:  PASS: NULL product name rejected (not_null_violation)
+psql:verify_constraints.sql:99: NOTICE:  PASS: Negative price rejected (check_violation)
+psql:verify_constraints.sql:99: NOTICE:  PASS: Negative stock rejected (check_violation)
+psql:verify_constraints.sql:99: NOTICE:  PASS: Invalid category_id rejected (foreign_key_violation)
+psql:verify_constraints.sql:99: NOTICE:  PASS: Deleting referenced category blocked by ON DELETE RESTRICT
 DO
 ROLLBACK
 ```
 
-Everything was rolled back, so both tables are still empty before the Assignment 7 seed.
+All 8 tests passed. Everything was rolled back, so both tables were still empty before I added any data in Assignment 7.

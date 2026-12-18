@@ -111,11 +111,11 @@ export type Product = {
 2. `anon` and `authenticated` have SELECT only. INSERT, UPDATE and DELETE are not granted (`database/permissions.sql`).
 3. RLS is on for both tables. Categories can all be read. Products can be read only if `is_available = true`. There are no write policies.
 4. The app has only the project URL and the publishable key. The database password and secret / service_role key are never in the app or in git.
-5. I tested this with the guest key in Postman. A PATCH on a price returned 403 and the price stayed the same. See `docs/api-verification-evidence.md`.
+5. I tested this with the guest key in Postman. A PATCH on a price returned HTTP 401 with code `42501` and the price stayed the same. See `docs/api-verification-evidence.md`.
 
 ## Setup
 
-1. In the Supabase SQL Editor run `database/schema.sql`, then `database/seed.sql`, then `database/permissions.sql`.
+1. I made my own Supabase project, `campusstore`. In its SQL Editor I ran `database/schema.sql`, then `database/seed.sql`, then `database/permissions.sql`.
 2. Copy the env file and fill in your own values:
    ```bash
    cp .env.example .env
@@ -137,10 +137,10 @@ The 24 seeded images are Unsplash URLs. Third-party image hosts can be slow or b
 
 ## Test scenarios
 
-1. Database: `verify_constraints.sql` (negative price, negative stock, duplicate name, null, bad foreign key, delete with products), the seed run twice, the query exercises, and `verify_permissions.sql` (anon can read, write fails with `42501`, `is_available = false` hides a product). I ran these on a local PostgreSQL. The same SQL runs in the Supabase SQL Editor.
+1. Database: `verify_constraints.sql` (negative price, negative stock, duplicate name, null, bad foreign key, delete with products), the seed run twice, the query exercises, and `verify_permissions.sql` (anon can read, write fails with `42501`, `is_available = false` hides a product). I ran all of these on my Supabase project. The outputs are in `database/` and `docs/`.
 2. Home loads the 6 categories, and search preview and Clear still work.
 3. Stationery has 5 products. The header says "5 items available" and all five cards have the same width.
-4. Update a product in the database (for example the notebook price 65 to 75), reopen the category and the new price shows. A product I insert shows up the same way. No source edit is needed.
+4. Live update test. In Supabase I changed the price of product 2 (Spiral Ruled Notebook) from 65 to 69 and inserted a new product, "Exam Pad Clipboard" (A4 board, Rs 79), into Stationery. When I reopened the category, it showed the new price and the new product, with no code change. Then I reverted both changes.
 5. ADD on Spiral Ruled Notebook shows "Cart Coming Soon" with the name and price.
 6. Campus Merch has no products. It shows "0 items available" and the "No products in Campus Merch yet" message.
 7. `/category/999` shows "Category not found" with a Back to Home button.
@@ -157,6 +157,12 @@ The 24 seeded images are Unsplash URLs. Third-party image hosts can be slow or b
 | Unknown id | No .env | Explore tab |
 | --- | --- | --- |
 | ![Not found](screenshots/category-not-found-live.png) | ![Config error](screenshots/home-config-error.png) | ![Explore](screenshots/explore-live.png) |
+
+| After editing the database |
+| --- |
+| ![Live update](screenshots/category-live-update.png) |
+
+The last one is Stationery after I changed the notebook price to 69 and added the Exam Pad Clipboard in Supabase. I reverted both afterwards.
 
 ## Viva answers
 
@@ -175,3 +181,7 @@ The 24 seeded images are Unsplash URLs. Third-party image hosts can be slow or b
 13. Why four separate states? They mean different things to the user. Loading means wait. An error means the request failed and they can retry. Empty means the category is real but has no products. Not found means the id does not exist. One message for all of them would mislead.
 14. Why is the empty grid cell only in the UI? It is there only to keep the last card the same width. If I added it to the database it would be a fake product that shows up in other places and in counts.
 15. Does ADD write to the database? No. It only shows an alert. The anon role cannot write anyway.
+
+## Demo
+
+--video--

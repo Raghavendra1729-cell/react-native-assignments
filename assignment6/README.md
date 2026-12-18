@@ -17,7 +17,7 @@ In Assignment 6 I only built the database. The app still uses the local arrays f
 
 ## Database setup
 
-- I made my own Supabase project for development. It is separate from the instructor's project.
+- I made my own Supabase project, `campusstore`, for development. It is separate from the instructor's project.
 - In the Data API settings only the `public` schema is used, and I expose tables one by one instead of automatically.
 - Row Level Security is on for both tables. I did not write any policies yet, so the API client cannot read or write anything for now. Read access comes in Assignment 8.
 - There are no passwords or secret keys in the repo. `.env.example` has blank values.
@@ -92,7 +92,7 @@ It inserts test rows inside a transaction and rolls everything back at the end, 
 - A category_id that does not exist (999999) is rejected (foreign key violation).
 - Deleting a category that has a product is blocked by `ON DELETE RESTRICT`.
 
-The output I got is saved in [`database/constraint_results.md`](database/constraint_results.md). I ran the scripts on a local PostgreSQL, because Supabase is Postgres underneath and the same SQL works in the Supabase SQL Editor. In Supabase you should see the same results.
+I ran both scripts on my own Supabase project, `campusstore` (region ap-south-1). I ran the verify script right after the schema, before any data was added, and all 8 checks passed. The output is saved in [`database/constraint_results.md`](database/constraint_results.md).
 
 ## Run the app
 
@@ -101,3 +101,15 @@ npm install
 npx tsc --noEmit
 npx expo start
 ```
+
+## Screenshots
+
+| Tables with RLS on | Products table |
+| --- | --- |
+| ![Tables with RLS](screenshots/supabase-tables-rls.png) | ![Products table](screenshots/supabase-products-table.png) |
+
+The first one is the Supabase table list with RLS enabled on `category` and `products`. The second is the `products` table in the Table Editor of my `campusstore` project.
+
+## Demo
+
+--video--

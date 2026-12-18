@@ -48,9 +48,9 @@ All images are Unsplash photos over HTTPS. Prices are numbers and the pack size 
 1. Run `schema.sql` in the SQL Editor if the tables are not there yet.
 2. Optionally add one category in the Table Editor (I added Stationery).
 3. Paste `seed.sql` and run it. The last two queries show 6 categories and 18 products.
-4. Open `queries.sql` and run the queries one at a time. The Results tab shows the rows. They should match `query_results.md`.
+4. Open `queries.sql` and run the queries one at a time. The Results tab shows the rows.
 
-The outputs in `query_results.md` come from a local PostgreSQL, since Supabase is Postgres and runs the same SQL. The ids in your project can differ if you inserted things by hand.
+I did all of this on my own Supabase project, `campusstore`. I added `Stationery` in the Table Editor with the Insert row form (it got `id = 1`), then ran `seed.sql`. The first run printed `INSERT 0 5` and `INSERT 0 18`. The second run printed `INSERT 0 0` twice, so nothing was duplicated. The outputs in `query_results.md` are what my project returned. The ids in another project can differ if rows were inserted by hand.
 
 The targeted update only changes the image of one product. It has a `WHERE` on name and category, and the `RETURNING` line shows that exactly one row changed.
 
@@ -61,3 +61,15 @@ npm install
 npx tsc --noEmit
 npx expo start
 ```
+
+## Screenshots
+
+| Manual insert of Stationery | Category table after the seed | Products table after the seed |
+| --- | --- | --- |
+| ![Table Editor insert](screenshots/table-editor-manual-insert.png) | ![Category table](screenshots/supabase-category-table.png) | ![Products table](screenshots/supabase-products-table.png) |
+
+The first is the Insert row form in the Table Editor where I added Stationery by hand. The other two show the 6 categories (ids 1, 3, 4, 5, 6, 7) and the 18 products in my project after the seed.
+
+## Demo
+
+--video--

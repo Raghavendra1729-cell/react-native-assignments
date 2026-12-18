@@ -33,7 +33,7 @@ In Assignment 9 I connected the app to Supabase. The Home screen now loads its c
 ## Test scenarios
 
 1. With `.env` filled in, Home shows the 6 categories from my database.
-2. If I change a category name or image in the database and reopen Home, the new value shows without a code change.
+2. If I change a category name or image in the database and reopen Home, the new value shows without a code change. I renamed category id 4 to "Study Gear & Tech" in Supabase and reopened Home. It showed the new name. Then I renamed it back.
 3. With no `.env`, Home shows "Unable to load categories" with the setup message. There is no crash and no fallback to local arrays.
 4. A failed request shows its error message in the same box.
 5. An empty result shows "No categories available". To try it safely, point the app at a test project with no rows.
@@ -42,9 +42,15 @@ In Assignment 9 I connected the app to Supabase. The Home screen now loads its c
 
 ## Screenshots
 
-| Live Home | Missing .env |
-| --- | --- |
-| ![Live Home](screenshots/home-live.png) | ![Missing config](screenshots/home-config-error.png) |
+| Live Home | Category renamed in Supabase | Missing .env |
+| --- | --- | --- |
+| ![Live Home](screenshots/home-live.png) | ![Renamed category](screenshots/home-live-category-edit.png) | ![Missing config](screenshots/home-config-error.png) |
+
+| Stationery | Empty category | Unknown id |
+| --- | --- | --- |
+| ![Stationery](screenshots/category-stationery.png) | ![Empty category](screenshots/category-empty.png) | ![Not found](screenshots/category-not-found.png) |
+
+The category screens still use the local products in this assignment. The first row shows Home with the 6 live categories, Home after I renamed category 4 in Supabase, and the setup message when `.env` is missing.
 
 ## Setup
 
@@ -57,3 +63,7 @@ npx expo start -c
 ```
 
 The `-c` clears the Metro cache, which is needed after changing `.env`.
+
+## Demo
+
+--video--

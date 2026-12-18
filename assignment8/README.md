@@ -42,9 +42,13 @@ Every request sends the publishable key in the `apikey` header with no other aut
 1. In the SQL Editor run `schema.sql`, `seed.sql`, then `permissions.sql`.
 2. Run `verify_permissions.sql`. A clean run means every check passed.
 3. Import the collection and environment into Postman and fill in the URL and key.
-4. Send the six requests. Requests 1 to 4 should return 200 with JSON. Request 5 should return 403 with code `42501`. Request 6 should show the old price.
+4. Send the six requests.
 
-The SQL outputs and the response JSON in the docs were produced on a local PostgreSQL copy using the `anon` role. Supabase gives the same results for the same SQL. The expected responses are written in the evidence file so I can compare them with what Postman shows in my project.
+I did these steps on my own Supabase project, `campusstore`. All 7 checks in `verify_permissions.sql` passed. Then I sent the six requests with the publishable key. Requests 1 to 4 returned 200 with JSON. The guest PATCH in request 5 came back as HTTP 401 with code `42501` and the message "permission denied for table products". Request 6 showed the price of product 2 was still 65. The SQL outputs and the responses are saved in the evidence file.
+
+## What the dashboard shows
+
+In the Supabase dashboard both tables show "custom Data API permissions", and the Data API settings page says 0 of 2 tables are "exposed". This is because `anon` and `authenticated` have only SELECT, not full access. Reads through the API still work, as requests 1 to 4 show. It is the read-only behaviour I wanted.
 
 ## Run the app
 
@@ -53,3 +57,15 @@ npm install
 npx tsc --noEmit
 npx expo start
 ```
+
+## Screenshots
+
+| Tables with RLS on | Policies |
+| --- | --- |
+| ![Tables with RLS](screenshots/supabase-tables-rls.png) | ![RLS policies](screenshots/supabase-rls-policies.png) |
+
+The first is the table list with RLS enabled. The second is the Policies page with my two SELECT policies for `anon` and `authenticated`.
+
+## Demo
+
+--video--

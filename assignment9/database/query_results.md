@@ -1,25 +1,14 @@
 # Assignment 7 - Seed and query results
 
-I ran these on a local PostgreSQL after `database/schema.sql`. Supabase is Postgres underneath, so the same files work in its SQL Editor and the rows should match. Only the ids can differ, which is why the seed looks ids up by name.
+I ran these on my own Supabase project (`campusstore`) after `database/schema.sql`. The output below is what I got.
 
 ## 1. One manual insert, then the batch seed
 
-First I inserted `Stationery` by itself, the same as adding one row in the Table Editor. Then I ran `database/seed.sql`:
-
-```text
- id |    name    
-----+------------
-  1 | Stationery
-(1 row)
-INSERT 0 1
-```
-
-The seed added the other 5 categories (`Stationery` was skipped by `ON CONFLICT (name) DO NOTHING`) and all 18 products. The category ids come from a `JOIN` on the name:
+First I added `Stationery` by hand with the Insert row form in the Table Editor. It got `id = 1`. Then I ran `database/seed.sql` and this is its output:
 
 ```text
 INSERT 0 5
 INSERT 0 18
-
  total_categories 
 ------------------
                 6
@@ -31,7 +20,27 @@ INSERT 0 18
 (1 row)
 ```
 
-`Hostel Snacks` got `id = 3`, not 2. Postgres uses up an identity number even when the insert is skipped by a conflict. That is why the seed finds `category_id` by name and does not assume 1, 2, 3. When I ran the seed a second time it printed `INSERT 0 0` for both tables, so there were no duplicates.
+The seed added the other 5 categories (`Stationery` was skipped by `ON CONFLICT (name) DO NOTHING`) and all 18 products. The category ids come from a `JOIN` on the name.
+
+`Hostel Snacks` got `id = 3`, not 2. Postgres uses up an identity number even when the insert is skipped by a conflict. That is why the seed finds `category_id` by name and does not assume 1, 2, 3. The category ids in my project are 1, 3, 4, 5, 6 and 7.
+
+I ran the seed a second time to check for duplicates:
+
+```text
+INSERT 0 0
+INSERT 0 0
+ total_categories 
+------------------
+                6
+(1 row)
+
+ total_products 
+----------------
+             18
+(1 row)
+```
+
+Both inserts printed `INSERT 0 0` and the totals stayed at 6 and 18, so there were no duplicates.
 
 ## 2. Query results (`database/queries.sql`)
 
@@ -180,6 +189,7 @@ INSERT 0 18
 ----+-----------------------+-------------------------------------------------------------------------------------------
   2 | Spiral Ruled Notebook | https://images.unsplash.com/photo-1544716278-ca5e3f4abd8c?auto=format&fit=crop&w=400&q=80
 (1 row)
+
 UPDATE 1
 
 -- Follow-up verification SELECT

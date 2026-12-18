@@ -38,9 +38,9 @@ No `.env` is committed.
 
 ## Test table
 
-These are the checks for this feature. The cart logic and the bar visibility rule were also read through in the code and `npx tsc --noEmit` passes.
+These are the tests I ran on the app against my Supabase catalogue. `npx tsc --noEmit` also passes.
 
-| Test | Expected |
+| Test | What I saw |
 | --- | --- |
 | Open category with no items | Floating bar hidden (it returns null when `totalItems` is 0) |
 | Add one product | ADD becomes quantity 1, bar shows 1 item and its price with 2 decimals |
@@ -56,3 +56,15 @@ These are the checks for this feature. The cart logic and the bar visibility rul
 | Reload the app | Cart resets, because it is in memory only |
 
 TypeScript: `npx tsc --noEmit` passes with no errors.
+
+In one run I added 2x Spiral Ruled Notebook and 1x Graph Pad. The bar showed 3 items and Rs 225.00, and the cart screen showed the line totals and the bill summary. After a reload the cart was empty.
+
+## Screenshots
+
+| Floating cart bar | Cart screen | Empty cart |
+| --- | --- | --- |
+| ![Floating cart bar](screenshots/floating-cart-bar.png) | ![Cart screen](screenshots/cart-screen.png) | ![Empty cart](screenshots/cart-empty.png) |
+
+## Demo
+
+--video--
