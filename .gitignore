@@ -17,3 +17,7 @@ expo-env.d.ts
 
 # Separate standalone repo directory (do not nest as submodule)
 campusstore-mobile/
+
+# My demo notes and helper, only on my computer
+DEMO-SCRIPT.md
+demo.sh
