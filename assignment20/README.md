@@ -7,7 +7,8 @@ CampusStore is a campus shop app made with Expo Router and Supabase. A guest can
 - Everything from Assignments 1 to 19 in one app.
 - `npm run check:access` checks what guests and signed-in users can do with the catalogue. Every write must be refused.
 - The account form sends a signed-in user to the profile.
-- An offline catalogue now shows its error in under a second. Before, it took more than 7 seconds.
+- An offline catalogue now shows its error in under a second instead of more than 7. If the saved login has also expired, it takes about 8 seconds.
+- CampusStore icon and splash image instead of the Expo ones.
 
 ## Screens
 
@@ -84,6 +85,8 @@ The app only has the project URL and the publishable key. `.env` is in `.gitigno
 
 ## Setup
 
+You need Node.js 22.18 or newer, because the tests import `.ts` files directly.
+
 1. Make a Supabase project. In its SQL Editor run `database/schema.sql`, `database/seed.sql` and `database/permissions.sql`, in this order.
 2. Copy the env file and fill in your project URL and publishable key:
    ```bash
@@ -106,7 +109,8 @@ I tested the web build of the app in a browser, against a local Supabase that I 
 | Test | What I saw |
 | --- | --- |
 | Guest cart: Notebook x 2, Cup Noodles x 1 | 3 items, ₹180.00 |
-| Take one notebook away, then sign up | Profile opens, cart still has 2 items, ₹115.00 |
+| Sign up with this cart | Profile opens, cart still has 3 items, ₹180.00 |
+| Take one notebook away, then sign up | Cart still has 2 items, ₹115.00 |
 | Read the catalogue while signed in | Works |
 | Guest and signed-in writes | All refused with `42501` |
 | Open `/signup` while signed in | Goes to `/profile` |
@@ -117,6 +121,7 @@ I tested the web build of the app in a browser, against a local Supabase that I 
 | Two accounts one after the other | Each one sees only its own profile |
 | No `.env` | Setup message on Home, profile and form, no crash |
 | Catalogue offline | Error in under a second, Try Again works |
+| Catalogue and profile offline with an expired login | Error after about 8 seconds, Try Again works |
 | Account server offline | Error with Try Again on the profile, message on the form |
 | `/category/999` and `/category/abc` | "Category not found" |
 | Android and iOS bundles (`npx expo export`) | Both build |
@@ -126,6 +131,12 @@ I tested the web build of the app in a browser, against a local Supabase that I 
 ## Fix in this assignment
 
 With no internet, Home showed a spinner for about 7.5 seconds before the error. The Supabase client tries a failed read again after 1, 2 and 4 seconds by default. I set `db: { retry: false }` in `utils/supabase.ts`, because the screens already have Try Again. The error now shows after about 0.6 seconds, and Try Again still loads the data.
+
+There is one slower case. If the saved login has expired, the client first tries to renew it for about 25 seconds, and every request waits for that. `withTimeout` shows the error after 8 seconds.
+
+## More evidence
+
+The screenshots below are from one run of this app. The other error cases are in the folders where I built them: [no connection and empty category](../assignment15/README.md#screenshots), [wrong password](../assignment17/README.md#screenshots), [profile offline](../assignment18/README.md#screenshots) and [two accounts](../assignment19/README.md#screenshots).
 
 ## AI review
 

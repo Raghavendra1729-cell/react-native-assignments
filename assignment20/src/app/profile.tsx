@@ -1,6 +1,6 @@
 import type { AuthError } from '@supabase/supabase-js';
 import { useFocusEffect, useRouter } from 'expo-router';
-import { useCallback, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import {
   ActivityIndicator,
   Pressable,
@@ -13,6 +13,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { readableAuthError } from '@/utils/authErrors';
 import { toProfile, type Profile } from '@/utils/profile';
+import { withTimeout } from '@/utils/withTimeout';
 import { supabase } from '../../utils/supabase';
 
 type ScreenState =
@@ -37,6 +38,8 @@ export default function ProfileScreen() {
   const [logoutError, setLogoutError] = useState('');
   // Goes up on every check and when the screen loses focus, so a late answer is ignored.
   const latestCheck = useRef(0);
+  const focused = useRef(false);
+  const logoutRunning = useRef(false);
 
   const checkSession = useCallback(async () => {
     latestCheck.current += 1;
@@ -63,7 +66,7 @@ export default function ProfileScreen() {
     };
 
     try {
-      const { data, error: sessionError } = await supabase.auth.getSession();
+      const { data, error: sessionError } = await withTimeout(supabase.auth.getSession());
       if (isStale()) return;
       if (sessionError) {
         await showFailure(sessionError);
@@ -75,7 +78,7 @@ export default function ProfileScreen() {
       }
 
       // getSession only reads the device. getUser asks the server who this is.
-      const { data: userData, error: userError } = await supabase.auth.getUser();
+      const { data: userData, error: userError } = await withTimeout(supabase.auth.getUser());
       if (isStale()) return;
       if (userError) {
         await showFailure(userError);
@@ -90,26 +93,42 @@ export default function ProfileScreen() {
   // Runs every time the screen gets focus, so Back or a deep link is checked again.
   useFocusEffect(
     useCallback(() => {
+      focused.current = true;
       void checkSession();
       return () => {
+        focused.current = false;
         latestCheck.current += 1;
       };
     }, [checkSession])
   );
 
+  // The session can also end somewhere else, like another browser tab or a refused refresh.
+  // Then the name and email must not stay on the screen.
+  useEffect(() => {
+    if (!supabase) return;
+    const { data } = supabase.auth.onAuthStateChange((event) => {
+      if (event !== 'SIGNED_OUT' || logoutRunning.current) return;
+      setState((prev) => (prev.status === 'ready' ? { status: 'expired' } : prev));
+    });
+    return () => data.subscription.unsubscribe();
+  }, []);
+
   const handleLogout = async () => {
-    if (!supabase || loggingOut) return;
+    if (!supabase || logoutRunning.current) return;
+    logoutRunning.current = true;
     setLoggingOut(true);
     setLogoutError('');
 
     try {
       // local scope: only this device is signed out
-      const { error } = await supabase.auth.signOut({ scope: 'local' });
+      const { error } = await withTimeout(
+        supabase.auth.signOut({ scope: 'local' })
+      );
 
       if (error) {
         // Offline, the SDK removes the session here first and then reports that it could not
         // tell the server. So look at what is really stored before saying it failed.
-        const { data } = await supabase.auth.getSession();
+        const { data } = await withTimeout(supabase.auth.getSession());
         if (data.session) {
           setLogoutError(`You are still signed in. ${readableAuthError(error)}`);
           return;
@@ -117,10 +136,11 @@ export default function ProfileScreen() {
       }
 
       setState({ status: 'checking' });
-      router.replace('/signup');
+      if (focused.current) router.replace('/signup');
     } catch (err) {
       setLogoutError(`You are still signed in. ${readableAuthError(err)}`);
     } finally {
+      logoutRunning.current = false;
       setLoggingOut(false);
     }
   };

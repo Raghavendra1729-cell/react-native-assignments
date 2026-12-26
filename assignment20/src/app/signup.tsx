@@ -34,6 +34,8 @@ export default function SignupScreen() {
   const [pending, setPending] = useState(false);
   // state updates a moment late, so the ref is what stops a second quick tap
   const inFlight = useRef(false);
+  // false after Back, so a late answer does not pull the shopper away from another screen
+  const focused = useRef(false);
 
   const isSignup = mode === 'signup';
 
@@ -41,6 +43,7 @@ export default function SignupScreen() {
   useFocusEffect(
     useCallback(() => {
       let active = true;
+      focused.current = true;
       supabase?.auth
         .getSession()
         .then(({ data }) => {
@@ -51,13 +54,19 @@ export default function SignupScreen() {
         });
       return () => {
         active = false;
+        focused.current = false;
       };
     }, [router])
   );
 
   const setField = (name: keyof AuthFields, value: string) => {
     setFields((prev) => ({ ...prev, [name]: value }));
-    setErrors((prev) => ({ ...prev, [name]: undefined }));
+    setErrors((prev) => ({
+      ...prev,
+      [name]: undefined,
+      // a new password can also fix "The two passwords do not match."
+      ...(name === 'password' ? { confirmPassword: undefined } : {}),
+    }));
     setNotice('');
     setSubmitError('');
   };
@@ -115,7 +124,7 @@ export default function SignupScreen() {
         return;
       }
 
-      router.replace('/profile');
+      if (focused.current) router.replace('/profile');
     } catch (err) {
       setSubmitError(readableAuthError(err));
     } finally {
