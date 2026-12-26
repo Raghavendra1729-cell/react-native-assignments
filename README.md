@@ -1,6 +1,6 @@
 # React Native Assignments - CampusStore
 
-These are my React Native assignments for the course. I build one app, CampusStore, across ten assignments with Expo Router. From Assignment 6 it uses Supabase / PostgreSQL.
+These are my React Native assignments for the course. I build one app, CampusStore, across twenty assignments with Expo Router. From Assignment 6 it uses Supabase / PostgreSQL, and from Assignment 16 it has accounts. The finished app is in [`assignment20/`](assignment20/).
 
 ## Assignments
 
@@ -24,6 +24,46 @@ Week 3: Supabase backend and live data
 | [`assignment9/`](assignment9/) | `assignment-9` | Supabase SDK, `utils/supabase.ts`, live categories on Home |
 | [`assignment10/`](assignment10/) | `assignment-10` | Live products with `Promise.all`, `maybeSingle` and `eq`, odd-count grid fix, `src/data/` removed |
 
+Cart and shared state
+
+| Folder | Tag | What I did |
+| --- | --- | --- |
+| [`assignment11/`](assignment11/) | `assignment-11` | Cart in React Context, typed `CartItem`, real ADD button |
+| [`assignment12/`](assignment12/) | `assignment-12` | ADD becomes minus, count and plus |
+| [`assignment13/`](assignment13/) | `assignment-13` | Floating cart bar with totals from `reduce` |
+| [`assignment14/`](assignment14/) | `assignment-14` | Cart screen with remove, clear and an empty state |
+| [`assignment15/`](assignment15/) | `assignment-15` | Full shopping flow tested, double tap bug fixed, Try Again on errors |
+
+Accounts and profile
+
+| Folder | Tag | What I did |
+| --- | --- | --- |
+| [`assignment16/`](assignment16/) | `assignment-16` | Signup and sign-in form with validation |
+| [`assignment17/`](assignment17/) | `assignment-17` | Supabase Auth signup and sign-in |
+| [`assignment18/`](assignment18/) | `assignment-18` | Profile that only opens with a valid session |
+| [`assignment19/`](assignment19/) | `assignment-19` | Session kept after a restart, logout clears the profile and cart |
+| [`assignment20/`](assignment20/) | `assignment-20` | Everything together, access check script, final tests |
+
+Cart and shared state
+
+| Folder | Tag | What I did |
+| --- | --- | --- |
+| [`assignment11/`](assignment11/) | `assignment-11` | Cart in React Context, typed `CartItem`, real ADD button |
+| [`assignment12/`](assignment12/) | `assignment-12` | ADD becomes minus, count and plus |
+| [`assignment13/`](assignment13/) | `assignment-13` | Floating cart bar with totals from `reduce` |
+| [`assignment14/`](assignment14/) | `assignment-14` | Cart screen with remove, clear and an empty state |
+| [`assignment15/`](assignment15/) | `assignment-15` | Full shopping flow tested, double tap bug fixed, Try Again on errors |
+
+Accounts and profile
+
+| Folder | Tag | What I did |
+| --- | --- | --- |
+| [`assignment16/`](assignment16/) | `assignment-16` | Signup and sign-in form with validation |
+| [`assignment17/`](assignment17/) | `assignment-17` | Supabase Auth signup and sign-in |
+| [`assignment18/`](assignment18/) | `assignment-18` | Profile that only opens with a valid session |
+| [`assignment19/`](assignment19/) | `assignment-19` | Session kept after a restart, logout clears the profile and cart |
+| [`assignment20/`](assignment20/) | `assignment-20` | Everything together, access check script, final tests |
+
 In-class work
 
 | Folder | What I did |
@@ -33,8 +73,8 @@ In-class work
 ## Run one of them
 
 ```bash
-cd assignment10
-cp .env.example .env   # Assignments 9 and 10 and inclass-cart: add your Supabase URL and publishable key
+cd assignment20
+cp .env.example .env   # Assignments 9 to 20 and inclass-cart: add your Supabase URL and publishable key
 npm install
 npx tsc --noEmit
 npx expo start -c
