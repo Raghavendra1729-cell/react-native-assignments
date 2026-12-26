@@ -10,6 +10,7 @@ The profile shows the student who is really signed in. The data comes from the s
 - `src/utils/profile.ts` handles a missing name or date.
 - The Account button on Home now opens `/profile`.
 - Effect cleanup ignores an answer that comes after the screen is closed.
+- `src/utils/withTimeout.ts` stops waiting after 8 seconds. With an expired login and no internet, the Supabase client keeps trying for about 25 seconds.
 
 ## Screen states
 
@@ -26,6 +27,8 @@ The old profile is cleared before every check, so it cannot stay on the screen u
 `getSession` reads what is saved on the device. `getUser` asks the server. The name is in user metadata, which users can change themselves, so I only display it. It must not be used for permissions.
 
 ## Setup
+
+You need Node.js 22.18 or newer, because the tests import `.ts` files directly.
 
 1. Make a Supabase project. In its SQL Editor run `database/schema.sql`, `database/seed.sql` and `database/permissions.sql`, in this order.
 2. Copy the env file and fill in your project URL and publishable key:

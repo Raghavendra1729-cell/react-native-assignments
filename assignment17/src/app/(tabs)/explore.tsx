@@ -12,6 +12,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 
 import type { Category } from '@/types/category';
 import { readableError } from '@/utils/errors';
+import { withTimeout } from '@/utils/withTimeout';
 import { supabase } from '../../../utils/supabase';
 
 const pickupZones = [
@@ -25,9 +26,13 @@ export default function ExploreScreen() {
   const [categoryList, setCategoryList] = useState<Category[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
+  const [attempt, setAttempt] = useState(0);
 
   useEffect(() => {
     let active = true;
+
+    setLoading(true);
+    setError('');
 
     async function loadCategories() {
       const client = supabase;
@@ -38,10 +43,12 @@ export default function ExploreScreen() {
       }
 
       try {
-        const { data, error: fetchError } = await client
-          .from('category')
-          .select('id,name,image')
-          .order('id', { ascending: true });
+        const { data, error: fetchError } = await withTimeout(
+          client
+            .from('category')
+            .select('id,name,image')
+            .order('id', { ascending: true })
+        );
 
         if (!active) return;
 
@@ -69,7 +76,7 @@ export default function ExploreScreen() {
     return () => {
       active = false;
     };
-  }, []);
+  }, [attempt]);
 
   return (
     <SafeAreaView style={styles.safeArea} edges={['top', 'left', 'right']}>
@@ -87,7 +94,17 @@ export default function ExploreScreen() {
         {loading ? (
           <Text style={styles.helperText}>Loading categories...</Text>
         ) : error ? (
-          <Text style={styles.errorText}>{error}</Text>
+          <View style={styles.errorBox}>
+            <Text style={styles.errorText} accessibilityRole="alert">
+              {error}
+            </Text>
+            <Pressable
+              onPress={() => setAttempt((value) => value + 1)}
+              accessibilityRole="button"
+              style={({ pressed }) => [styles.chip, pressed && styles.pressed]}>
+              <Text style={styles.chipText}>Try Again</Text>
+            </Pressable>
+          </View>
         ) : categoryList.length === 0 ? (
           <Text style={styles.helperText}>No categories available yet.</Text>
         ) : (
@@ -172,10 +189,14 @@ const styles = StyleSheet.create({
     color: '#4b5563',
     marginBottom: 20,
   },
+  errorBox: {
+    alignItems: 'flex-start',
+    gap: 10,
+    marginBottom: 20,
+  },
   errorText: {
     fontSize: 14,
     color: '#991b1b',
-    marginBottom: 20,
   },
   chipRow: {
     flexDirection: 'row',

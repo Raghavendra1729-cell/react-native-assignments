@@ -1,5 +1,5 @@
-import { useRouter } from 'expo-router';
-import { useRef, useState } from 'react';
+import { useFocusEffect, useRouter } from 'expo-router';
+import { useCallback, useRef, useState } from 'react';
 import {
   ActivityIndicator,
   KeyboardAvoidingView,
@@ -34,12 +34,28 @@ export default function SignupScreen() {
   const [pending, setPending] = useState(false);
   // state updates a moment late, so the ref is what stops a second quick tap
   const inFlight = useRef(false);
+  // false after Back, so a late answer does not pull the shopper away from another screen
+  const focused = useRef(false);
 
   const isSignup = mode === 'signup';
 
+  useFocusEffect(
+    useCallback(() => {
+      focused.current = true;
+      return () => {
+        focused.current = false;
+      };
+    }, [])
+  );
+
   const setField = (name: keyof AuthFields, value: string) => {
     setFields((prev) => ({ ...prev, [name]: value }));
-    setErrors((prev) => ({ ...prev, [name]: undefined }));
+    setErrors((prev) => ({
+      ...prev,
+      [name]: undefined,
+      // a new password can also fix "The two passwords do not match."
+      ...(name === 'password' ? { confirmPassword: undefined } : {}),
+    }));
     setNotice('');
     setSubmitError('');
   };
@@ -97,7 +113,7 @@ export default function SignupScreen() {
         return;
       }
 
-      router.replace('/profile');
+      if (focused.current) router.replace('/profile');
     } catch (err) {
       setSubmitError(readableAuthError(err));
     } finally {

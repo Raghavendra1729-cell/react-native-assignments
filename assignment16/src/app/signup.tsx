@@ -31,7 +31,12 @@ export default function SignupScreen() {
 
   const setField = (name: keyof AuthFields, value: string) => {
     setFields((prev) => ({ ...prev, [name]: value }));
-    setErrors((prev) => ({ ...prev, [name]: undefined }));
+    setErrors((prev) => ({
+      ...prev,
+      [name]: undefined,
+      // a new password can also fix "The two passwords do not match."
+      ...(name === 'password' ? { confirmPassword: undefined } : {}),
+    }));
     setNotice('');
   };
 

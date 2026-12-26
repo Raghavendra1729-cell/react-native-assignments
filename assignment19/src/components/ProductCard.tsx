@@ -41,7 +41,7 @@ export function ProductCard({ product }: ProductCardProps) {
       </Text>
 
       <View style={styles.footerRow}>
-        <Text style={styles.price}>₹{product.price}</Text>
+        <Text style={styles.price}>₹{product.price.toFixed(2)}</Text>
         {count === 0 ? (
           <Pressable
             onPress={() => addToCart(product)}

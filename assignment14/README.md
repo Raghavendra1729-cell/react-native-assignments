@@ -16,6 +16,8 @@ Home, category, bar and cart all read the same `cartItems` from the context. The
 
 ## Setup
 
+You need Node.js 22.18 or newer, because the tests import `.ts` files directly.
+
 1. Make a Supabase project. In its SQL Editor run `database/schema.sql`, `database/seed.sql` and `database/permissions.sql`, in this order.
 2. Copy the env file and fill in your project URL and publishable key:
    ```bash

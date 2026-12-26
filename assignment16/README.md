@@ -24,6 +24,8 @@ A space can be a real part of a password, so I never change it. Sign-in does not
 
 ## Setup
 
+You need Node.js 22.18 or newer, because the tests import `.ts` files directly.
+
 1. Make a Supabase project. In its SQL Editor run `database/schema.sql`, `database/seed.sql` and `database/permissions.sql`, in this order.
 2. Copy the env file and fill in your project URL and publishable key:
    ```bash
@@ -46,7 +48,7 @@ I tested the web build of the app in a browser, against a local Supabase that I 
 | Submit an empty form | An error under each field |
 | `asha@mail`, `student`, `a b@example.com` | Email error |
 | 7 character password | "Use at least 8 characters." |
-| Different confirm password | "The two passwords do not match." |
+| Different confirm password | "The two passwords do not match.", and it goes away when one of them is changed |
 | Sign-in mode | Two fields, no confirm password |
 | Switch mode after errors | Passwords and errors are gone |
 | Valid form | A message says the form is fine, nobody is signed in |

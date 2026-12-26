@@ -18,6 +18,7 @@ import { BottomTabInset } from '@/constants/theme';
 import { useCart } from '@/context/CartContext';
 import type { Category } from '@/types/category';
 import { readableError } from '@/utils/errors';
+import { withTimeout } from '@/utils/withTimeout';
 import { supabase } from '../../../utils/supabase';
 
 export default function HomeScreen() {
@@ -46,10 +47,12 @@ export default function HomeScreen() {
       }
 
       try {
-        const { data, error: fetchError } = await client
-          .from('category')
-          .select('id,name,image')
-          .order('id', { ascending: true });
+        const { data, error: fetchError } = await withTimeout(
+          client
+            .from('category')
+            .select('id,name,image')
+            .order('id', { ascending: true })
+        );
 
         if (!active) return;
 
@@ -116,6 +119,7 @@ export default function HomeScreen() {
         <View style={styles.searchBar}>
           <TextInput
             style={styles.searchInput}
+            accessibilityLabel="Search products"
             placeholder="Search pens, notebooks, snacks, bottles..."
             placeholderTextColor="#7a7f87"
             value={searchQuery}

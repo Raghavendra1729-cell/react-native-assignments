@@ -101,6 +101,7 @@ export default function HomeScreen() {
         <View style={styles.searchBar}>
           <TextInput
             style={styles.searchInput}
+            accessibilityLabel="Search products"
             placeholder="Search pens, notebooks, snacks, bottles..."
             placeholderTextColor="#7a7f87"
             value={searchQuery}

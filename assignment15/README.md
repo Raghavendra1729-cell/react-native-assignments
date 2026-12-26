@@ -6,7 +6,7 @@ This one is about testing the full cart flow and fixing what breaks: many produc
 
 - Fixed a double tap bug on View Cart (below).
 - `src/utils/errors.ts` turns a raw network error into a readable message.
-- Home and the category screen have Try Again when loading fails. They never fall back to made up products.
+- Home, Explore and the category screen have Try Again when loading fails. They never fall back to made up products.
 - Checked labels, list keys, bottom spacing and price format for categories with an odd number, an even number and no products.
 
 ## State and actions
@@ -36,6 +36,8 @@ One product id goes through all of it: `ProductCard` calls `addToCart`, the prov
 
 ## Setup
 
+You need Node.js 22.18 or newer, because the tests import `.ts` files directly.
+
 1. Make a Supabase project. In its SQL Editor run `database/schema.sql`, `database/seed.sql` and `database/permissions.sql`, in this order.
 2. Copy the env file and fill in your project URL and publishable key:
    ```bash
@@ -61,7 +63,7 @@ I tested the web build of the app in a browser, against a local Supabase that I 
 | Campus Merch (no products) | "No products in Campus Merch yet" |
 | `/category/999` and `/category/abc` | "Category not found" |
 | Category with the server blocked | "Could not load catalogue", and Try Again loads it when the connection is back |
-| Home with the server blocked | "Unable to load categories", and Try Again works |
+| Home and Explore with the server blocked | Error message, and Try Again works |
 | Reload the app | Cart is empty |
 | Catalogue after cart actions | Same products and prices, the app sends only reads |
 

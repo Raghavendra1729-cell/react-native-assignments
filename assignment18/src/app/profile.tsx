@@ -12,6 +12,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { readableAuthError } from '@/utils/authErrors';
 import { toProfile, type Profile } from '@/utils/profile';
+import { withTimeout } from '@/utils/withTimeout';
 import { supabase } from '../../utils/supabase';
 
 type ScreenState =
@@ -46,7 +47,7 @@ export default function ProfileScreen() {
       }
 
       try {
-        const { data, error: sessionError } = await supabase.auth.getSession();
+        const { data, error: sessionError } = await withTimeout(supabase.auth.getSession());
         if (!active) return;
 
         if (sessionError) {
@@ -63,7 +64,7 @@ export default function ProfileScreen() {
         }
 
         // getSession only reads the device. getUser asks the server who this is.
-        const { data: userData, error: userError } = await supabase.auth.getUser();
+        const { data: userData, error: userError } = await withTimeout(supabase.auth.getUser());
         if (!active) return;
 
         if (userError) {

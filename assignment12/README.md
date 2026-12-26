@@ -6,8 +6,9 @@ ADD turns into minus, count and plus once a product is in the cart. Going down t
 
 - `decrementItem` in `src/utils/cart.ts` takes one away and filters the row out when it reaches zero. An unknown id returns the same array.
 - `decrementQuantity(productId)` in the context.
-- `src/components/QuantitySelector.tsx`: ADD or the minus / count / plus control. It gets the count and the callbacks as props.
-- `ProductCard` reads the count from the context. It has no count state of its own.
+- `src/components/QuantitySelector.tsx`: the minus / count / plus control. It gets the count and the callbacks as props.
+- `ProductCard` shows ADD when the count is zero and `QuantitySelector` when it is not.
+- It reads the count from the context. It has no count state of its own.
 - Every button has an accessibility label with the product name, like "Add one more Spiral Ruled Notebook". On a narrow card the control wraps under the price.
 
 ## Why there is only one count
@@ -15,6 +16,8 @@ ADD turns into minus, count and plus once a product is in the cart. Going down t
 If the card kept its own count, it could be different from the cart after going to another screen. So the card only shows `getProductCount(id)` and the only place that changes it is the provider.
 
 ## Setup
+
+You need Node.js 22.18 or newer, because the tests import `.ts` files directly.
 
 1. Make a Supabase project. In its SQL Editor run `database/schema.sql`, `database/seed.sql` and `database/permissions.sql`, in this order.
 2. Copy the env file and fill in your project URL and publishable key:

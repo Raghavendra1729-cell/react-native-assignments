@@ -16,6 +16,7 @@ import { useCart } from '@/context/CartContext';
 import type { Category } from '@/types/category';
 import type { Product } from '@/types/product';
 import { readableError } from '@/utils/errors';
+import { withTimeout } from '@/utils/withTimeout';
 import { supabase } from '../../../utils/supabase';
 
 type GridCell = {
@@ -61,18 +62,20 @@ export default function CategoryDetailScreen() {
       }
 
       try {
-        const [categoryResult, productResult] = await Promise.all([
-          client
-            .from('category')
-            .select('id,name,image')
-            .eq('id', routeId)
-            .maybeSingle(),
-          client
-            .from('products')
-            .select('id,name,image,category_id,quantity,price')
-            .eq('category_id', routeId)
-            .order('id', { ascending: true }),
-        ]);
+        const [categoryResult, productResult] = await withTimeout(
+          Promise.all([
+            client
+              .from('category')
+              .select('id,name,image')
+              .eq('id', routeId)
+              .maybeSingle(),
+            client
+              .from('products')
+              .select('id,name,image,category_id,quantity,price')
+              .eq('category_id', routeId)
+              .order('id', { ascending: true }),
+          ])
+        );
 
         if (!active) return;
 
