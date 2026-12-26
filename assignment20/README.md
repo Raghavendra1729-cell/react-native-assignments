@@ -138,16 +138,9 @@ There is one slower case. If the saved login has expired, the client first tries
 
 The screenshots below are from one run of this app. The other error cases are in the folders where I built them: [no connection and empty category](../assignment15/README.md#screenshots), [wrong password](../assignment17/README.md#screenshots), [profile offline](../assignment18/README.md#screenshots) and [two accounts](../assignment19/README.md#screenshots).
 
-## AI review
-
-I used AI to help build and review this project.
-
-- **Accepted:** it pointed out the hidden retries above. I timed the offline screen before and after the change: 7.5 seconds and 0.6 seconds.
-- **Rejected:** saving the cart in AsyncStorage so it survives a restart. This set asks for an in-memory cart, and a saved cart would also have to be removed safely when another student signs in.
-
 ## Limits
 
-- The cart is lost when the app is closed.
+- The cart is lost when the app is closed. This is on purpose. A saved cart would also have to be removed safely when another student signs in.
 - AsyncStorage is not encrypted, so this is not a full production setup.
 - No password reset, checkout, orders or payments.
 - Stock is in the database, but the cart does not check it.
